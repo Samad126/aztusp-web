@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import ViewModuleOutlinedIcon from '@mui/icons-material/ViewModuleOutlined'
 import ViewListOutlinedIcon from '@mui/icons-material/ViewListOutlined'
 import { Async, EmptyState, PageHeader } from '../components/PageState.tsx'
@@ -36,7 +36,6 @@ export default function SchedulePage() {
   const schedule = useApi<ScheduleData>(`${endpoints.schedule}?view=${view}`)
   const grids = schedule.data?.grids ?? []
   const semesters = schedule.data?.sections.semesters ?? []
-  const source = schedule.data?.url
 
   return (
     <>
@@ -104,17 +103,6 @@ export default function SchedulePage() {
                 <TimetableList key={`semester-${index}`} title={title} rows={semester.rows} week={week} />
               )
             })}
-            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-              {t('schedule.footnote')}
-              {source && (
-                <>
-                  {' '}
-                  <Link href={source} target="_blank" rel="noreferrer" underline="hover">
-                    {t('schedule.source')}
-                  </Link>
-                </>
-              )}
-            </Typography>
           </Stack>
         )}
       </Async>
