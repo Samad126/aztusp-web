@@ -33,6 +33,8 @@ export const az: Record<MessageKey, string> = {
   'error.signIn': 'Giriş alınmadı.',
   'error.download': 'Yükləmə alınmadı.',
   'error.invalid': 'Daxil etdiyiniz məlumatları yoxlayıb yenidən cəhd edin.',
+  'error.crash': 'Xəta baş verdi. Xəta barədə məlumat göndərildi.',
+  'error.reload': 'Yenidən yüklə',
 
   'login.title': 'Xoş gəlmisiniz',
   'login.subtitle': 'Tələbə portalı hesabınızla daxil olun',

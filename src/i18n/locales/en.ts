@@ -31,6 +31,8 @@ export const en = {
   'error.signIn': 'Sign in failed.',
   'error.download': 'Download failed.',
   'error.invalid': 'Check the values you entered and try again.',
+  'error.crash': 'Something went wrong. The error was reported.',
+  'error.reload': 'Reload',
 
   'login.title': 'Welcome back',
   'login.subtitle': 'Sign in with your student portal account',

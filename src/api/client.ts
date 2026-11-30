@@ -2,8 +2,9 @@
 import i18n from '../i18n/index.ts'
 import { demoResponse } from '../demo/respond.ts'
 import { session } from './session.ts'
+import { reportNetworkError, reportServerError } from '../lib/errorReporting.ts'
 
-const API_BASE: string =
+export const API_BASE: string =
   import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '' : 'https://aztuapi.alakbaroff.com')
 
 export function isAbort(error: unknown): boolean {
@@ -38,6 +39,7 @@ async function send(path: string, init: RequestInit = {}, { keepSession = false 
   } catch (error) {
     // An aborted request is not a failure: let the caller see it as an abort and stay quiet.
     if (init.signal?.aborted) throw error
+    reportNetworkError(error, { method: init.method ?? 'GET', path, api: API_BASE })
     throw new ApiError(0, i18n.t('error.network'))
   }
 
@@ -50,6 +52,10 @@ async function send(path: string, init: RequestInit = {}, { keepSession = false 
       else if (Array.isArray(body?.detail)) message = i18n.t('error.invalid')
     } catch {
       // Non-JSON error body (e.g. a gateway page): keep the status text.
+    }
+    // 4xx answers (bad login, not found, invalid input) are expected; only server failures are reported.
+    if (response.status >= 500 && !session.demo) {
+      reportServerError(response.status, message, { method: init.method ?? 'GET', path, api: API_BASE })
     }
     if (response.status === 401 && session.token && !keepSession) session.expire()
     if (response.status === 502 || response.status === 504) message = i18n.t('error.portal')

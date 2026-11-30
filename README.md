@@ -23,6 +23,7 @@ bun install
 ## Configuration
 
 - `VITE_API_URL` (optional, read at build time) sets the API base URL. It defaults to `https://aztuapi.alakbaroff.com`. In `bun run dev`, requests to `/api` go through the Vite proxy to that host instead.
+- `VITE_SENTRY_DSN` (optional, read at build time) turns on error reporting to Sentry: "Cannot reach the server" errors (with the endpoint, browser error and whether the device was online), 5xx answers from the API, and render crashes. Expected 4xx answers aren't reported, and tokens and request bodies are never sent. `VITE_SENTRY_ENVIRONMENT` defaults to `production`. On the server, put these in `.env.production.local` in the app directory. It's git-ignored, so `git reset --hard` in the deploy keeps it, and Docker copies it into the build.
 
 ## Scripts
 
