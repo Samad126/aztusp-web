@@ -257,6 +257,14 @@ export interface CourseAttendance {
 export type CourseTab = 'notices' | 'board' | 'materials' | 'tasks'
 
 // Change notifications (`/me/notifications`) and the Telegram link (`/me/telegram`).
+/** `POST /auth/login` and `POST /auth/refresh`. The refresh token comes as an httpOnly cookie, never in the body. */
+export interface TokenResponse {
+  access_token: string
+  token_type: 'bearer'
+  /** Seconds until the access token expires. */
+  expires_in: number
+}
+
 export type StartPage = 'home' | 'courses' | 'schedule' | 'grades' | 'attendance' | 'notices'
 
 export interface Preferences {

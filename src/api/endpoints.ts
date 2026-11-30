@@ -4,6 +4,7 @@ const V1 = '/api/v1'
 
 export const endpoints = {
   login: `${V1}/auth/login`,
+  refresh: `${V1}/auth/refresh`,
   logout: `${V1}/auth/logout`,
   profile: `${V1}/me/profile`,
   preferences: `${V1}/me/preferences`,

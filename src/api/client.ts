@@ -2,6 +2,8 @@
 import i18n from '../i18n/index.ts'
 import { demoResponse } from '../demo/respond.ts'
 import { session } from './session.ts'
+import { endpoints } from './endpoints.ts'
+import type { TokenResponse } from './types.ts'
 import { reportNetworkError, reportServerError } from '../lib/errorReporting.ts'
 
 export const API_BASE: string =
@@ -22,44 +24,127 @@ export class ApiError extends Error {
 }
 
 interface SendOptions {
-  /** A 401 from a password check means the site rejected the password, not that the token expired. */
+  /** A 401 from a password check means the site rejected the password, not that the sign-in ended. */
   keepSession?: boolean
 }
 
-async function send(path: string, init: RequestInit = {}, { keepSession = false }: SendOptions = {}) {
-  const headers = new Headers(init.headers)
-  if (session.token) headers.set('Authorization', `Bearer ${session.token}`)
+// Refreshed this long before it runs out, so a request never leaves with a token that expires on the way.
+const REFRESH_MARGIN_MS = 30_000
+// Shared by every tab of the site: they use the same refresh cookie, so they take turns swapping it.
+const REFRESH_LOCK = 'aztusp-refresh'
 
+let refreshing: Promise<void> | null = null
+
+/**
+ * Gets a new access token with the refresh cookie. Requests that need one at the same time share a single call.
+ * When the API refuses the refresh token the sign-in is over: the session ends and the app returns to sign-in.
+ * A network or server failure only fails the request; the student stays signed in and the next request tries again.
+ */
+export function refreshAccess(): Promise<void> {
+  refreshing ??= lockedRefresh().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+async function lockedRefresh() {
+  const started = session.generation
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
+  if (locks) await locks.request(REFRESH_LOCK, () => requestAccess(started))
+  else await requestAccess(started)
+}
+
+async function requestAccess(started: number) {
+  // Signed out (or signed in again) while waiting: this refresh belongs to a session that is gone.
+  if (session.generation !== started || !session.signedIn) return
   let response: Response
   try {
+    response = await fetch(API_BASE + endpoints.refresh, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'X-Requested-With': 'aztusp' },
+    })
+  } catch (error) {
+    reportNetworkError(error, { method: 'POST', path: endpoints.refresh, api: API_BASE })
+    throw new ApiError(0, i18n.t('error.network'))
+  }
+  if (session.generation !== started) return
+  if (response.status === 401) {
+    session.expire()
+    throw new ApiError(401, await errorMessage(response))
+  }
+  if (!response.ok) {
+    const message = await errorMessage(response)
+    if (response.status >= 500) {
+      reportServerError(response.status, message, { method: 'POST', path: endpoints.refresh, api: API_BASE })
+    }
+    throw new ApiError(response.status, response.status === 502 || response.status === 504 ? i18n.t('error.portal') : message)
+  }
+  const body = (await response.json()) as TokenResponse
+  session.setAccess(body.access_token, body.expires_in)
+}
+
+async function errorMessage(response: Response) {
+  let message = response.statusText || 'Request failed'
+  try {
+    const body = await response.json()
+    if (typeof body?.detail === 'string') message = body.detail
+    // A 422 lists each invalid field with an English message, so show one translated line instead.
+    else if (Array.isArray(body?.detail)) message = i18n.t('error.invalid')
+  } catch {
+    // Non-JSON error body (e.g. a gateway page): keep the status text.
+  }
+  return message
+}
+
+/** A 401 that a new access token fixes, as opposed to an expired portal session or a rejected password. */
+function isExpiredAccess(response: Response) {
+  return response.status === 401 && (response.headers.get('WWW-Authenticate') ?? '').includes('invalid_token')
+}
+
+async function attempt(path: string, init: RequestInit) {
+  const headers = new Headers(init.headers)
+  if (session.accessToken) headers.set('Authorization', `Bearer ${session.accessToken}`)
+  // Only the auth endpoints get the refresh cookie (it is scoped to them anyway); login and logout set and clear it.
+  const credentials: RequestCredentials = path.startsWith(AUTH_PREFIX) ? 'include' : 'same-origin'
+  try {
     // A demo session gets its answers from the sample data, so no request leaves the browser.
-    response = session.demo
+    return session.demo
       ? demoResponse(init.method ?? 'GET', path)
-      : await fetch(API_BASE + path, { ...init, headers })
+      : await fetch(API_BASE + path, { ...init, headers, credentials })
   } catch (error) {
     // An aborted request is not a failure: let the caller see it as an abort and stay quiet.
     if (init.signal?.aborted) throw error
     reportNetworkError(error, { method: init.method ?? 'GET', path, api: API_BASE })
     throw new ApiError(0, i18n.t('error.network'))
   }
+}
+
+const AUTH_PREFIX = '/api/v1/auth/'
+
+async function send(path: string, init: RequestInit = {}, { keepSession = false }: SendOptions = {}) {
+  // Logging in needs no token; every other call of a signed-in student does.
+  const live = session.signedIn && !session.demo && path !== endpoints.login
+  if (live && session.accessExpiring(REFRESH_MARGIN_MS)) await refreshAccess()
+
+  const sentWith = session.accessToken
+  let response = await attempt(path, init)
+  if (live && isExpiredAccess(response) && session.signedIn) {
+    // Refused anyway (revoked, or the clock was off). Another request may have refreshed meanwhile; else refresh now.
+    if (session.accessToken === sentWith) await refreshAccess()
+    response = await attempt(path, init)
+  }
 
   if (!response.ok) {
-    let message = response.statusText || 'Request failed'
-    try {
-      const body = await response.json()
-      if (typeof body?.detail === 'string') message = body.detail
-      // A 422 lists each invalid field with an English message, so show one translated line instead.
-      else if (Array.isArray(body?.detail)) message = i18n.t('error.invalid')
-    } catch {
-      // Non-JSON error body (e.g. a gateway page): keep the status text.
-    }
+    const message = await errorMessage(response)
     // 4xx answers (bad login, not found, invalid input) are expected; only server failures are reported.
     if (response.status >= 500 && !session.demo) {
       reportServerError(response.status, message, { method: init.method ?? 'GET', path, api: API_BASE })
     }
-    if (response.status === 401 && session.token && !keepSession) session.expire()
-    if (response.status === 502 || response.status === 504) message = i18n.t('error.portal')
-    throw new ApiError(response.status, message)
+    // Still refused after a refresh, or the portal session expired: the sign-in is over. A password check keeps it.
+    if (live && (isExpiredAccess(response) || (response.status === 401 && !keepSession))) session.expire()
+    const shown = response.status === 502 || response.status === 504 ? i18n.t('error.portal') : message
+    throw new ApiError(response.status, shown)
   }
   return response
 }

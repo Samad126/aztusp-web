@@ -34,7 +34,7 @@ const getSnapshot = () => photoUrl
 
 function load() {
   // Signed out (or the session just ended): there is no photo to fetch.
-  if (photoUrl !== undefined || request || !session.token) return
+  if (photoUrl !== undefined || request || !session.signedIn) return
   const current = generation
   request = apiGetBlob(endpoints.photo).then(
     (blob) => {

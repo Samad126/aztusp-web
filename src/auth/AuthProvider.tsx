@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { apiPost } from '../api/client.ts'
 import { endpoints } from '../api/endpoints.ts'
-import { DEMO_TOKEN, session } from '../api/session.ts'
+import { session } from '../api/session.ts'
+import type { TokenResponse } from '../api/types.ts'
 import { clearApiCache } from '../api/useApi.ts'
 import { DEMO_USERNAME } from '../demo/student.ts'
 import { AuthContext } from './AuthContext.ts'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [username, setUsername] = useState(() => (session.token ? session.username : null))
+  const [username, setUsername] = useState(() => session.username)
   const [demo, setDemo] = useState(() => session.demo)
 
   useEffect(() => {
-    // The API answers 401 once the portal session expires: drop back to the sign-in page.
+    // The sign-in has ended (refresh refused or the portal session expired): drop back to the sign-in page.
     session.onUnauthorized(() => {
       clearApiCache()
       setUsername(null)
@@ -21,9 +22,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = useCallback(async (user: string, password: string) => {
-    const { token } = await apiPost<{ token: string }>(endpoints.login, { username: user, password })
+    // The answer also sets the refresh cookie; the access token is kept in memory only.
+    const { access_token, expires_in } = await apiPost<TokenResponse>(endpoints.login, { username: user, password })
     clearApiCache()
-    session.set(token, user)
+    session.start(user, access_token, expires_in)
     setDemo(false)
     setUsername(user)
   }, [])
@@ -31,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Demo mode needs no login: the session only tells the app to answer from the sample data.
   const startDemo = useCallback(() => {
     clearApiCache()
-    session.set(DEMO_TOKEN, DEMO_USERNAME)
+    session.startDemo(DEMO_USERNAME)
     setDemo(true)
     setUsername(DEMO_USERNAME)
   }, [])
@@ -42,7 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         await apiPost(endpoints.logout)
       } catch {
-        // The token may already be invalid; signing out locally is what matters.
+        // The sign-in may already have ended; signing out locally is what matters. The refresh cookie is cleared
+        // by the API on success, and a refused one is useless anyway.
       }
     }
     session.clear()

@@ -288,7 +288,7 @@ export const az: Record<MessageKey, string> = {
   'settings.startPageHint': 'Tətbiqi hər dəfə açanda və ya daxil olanda açılan səhifə. Hesabınızda saxlanılır, ona görə bütün cihazlarda eynidir.',
   'settings.stay': 'Hesabda qal',
   'settings.stayHint': 'Tələbə hesabına arxa planda özü daxil olur, şifrəni yenidən yazmırsınız.',
-  'settings.stayNote': 'Standart olaraq söndürülüb. Şifrəniz şifrələnmiş saxlanılır. «Çıxış et» həmin cihazda sessiyanı yenə də bitirir.',
+  'settings.stayNote': 'Standart olaraq söndürülüb. Şifrəniz şifrələnmiş saxlanılır. Hər cihaz son istifadədən sonra 30 gün hesabda qalır; «Çıxış et» həmin cihazda sessiyanı yenə də bitirir.',
   'settings.saveFailed': 'Ayar saxlanıla bilmədi.',
   'settings.install': 'Tətbiqi quraşdır',
   'settings.installHint': 'AzTU-nu ana ekranınıza və ya kompüterinizə əlavə edin və tətbiq kimi açın.',

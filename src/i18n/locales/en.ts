@@ -286,7 +286,7 @@ export const en = {
   'settings.startPageHint': 'The page the app opens on each time you open it or sign in. Saved to your account, so it is the same on every device.',
   'settings.stay': 'Stay signed in',
   'settings.stayHint': 'Sign in to your student account in the background, so you never retype your password.',
-  'settings.stayNote': 'Off by default. Your password is stored encrypted. Signing out still ends the session on that device.',
+  'settings.stayNote': 'Off by default. Your password is stored encrypted. Every device stays signed in for 30 days after you last use it; signing out still ends the session on that device.',
   'settings.saveFailed': 'Could not save the setting.',
   'settings.install': 'Install app',
   'settings.installHint': 'Add AZTU to your home screen or desktop and open it like an app.',
