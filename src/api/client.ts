@@ -37,8 +37,9 @@ let refreshing: Promise<void> | null = null
 
 /**
  * Gets a new access token with the refresh cookie. Requests that need one at the same time share a single call.
- * When the API refuses the refresh token the sign-in is over: the session ends and the app returns to sign-in.
- * A network or server failure only fails the request; the student stays signed in and the next request tries again.
+ * When it fails the sign-in is over: the session ends and the app returns to the sign-in page, which says so. Only a
+ * browser that is offline keeps the session (and shows the connection error), since the refresh can work again later.
+ * Failures are not reported: an ended sign-in is expected, and a blocked request carries no useful detail.
  */
 export function refreshAccess(): Promise<void> {
   refreshing ??= lockedRefresh().finally(() => {
@@ -57,31 +58,25 @@ async function lockedRefresh() {
 async function requestAccess(started: number) {
   // Signed out (or signed in again) while waiting: this refresh belongs to a session that is gone.
   if (session.generation !== started || !session.signedIn) return
-  let response: Response
+  let body: TokenResponse | null = null
   try {
-    response = await fetch(API_BASE + endpoints.refresh, {
+    const response = await fetch(API_BASE + endpoints.refresh, {
       method: 'POST',
       credentials: 'include',
       headers: { 'X-Requested-With': 'aztusp' },
     })
-  } catch (error) {
-    reportNetworkError(error, { method: 'POST', path: endpoints.refresh, api: API_BASE })
-    throw new ApiError(0, i18n.t('error.network'))
+    if (response.ok) body = (await response.json()) as TokenResponse
+  } catch {
+    // No answer (offline, or blocked, as by CORS): handled below like a refused one unless the browser is offline.
   }
   if (session.generation !== started) return
-  if (response.status === 401) {
-    session.expire()
-    throw new ApiError(401, await errorMessage(response))
+  if (body?.access_token && typeof body.expires_in === 'number') {
+    session.setAccess(body.access_token, body.expires_in)
+    return
   }
-  if (!response.ok) {
-    const message = await errorMessage(response)
-    if (response.status >= 500) {
-      reportServerError(response.status, message, { method: 'POST', path: endpoints.refresh, api: API_BASE })
-    }
-    throw new ApiError(response.status, response.status === 502 || response.status === 504 ? i18n.t('error.portal') : message)
-  }
-  const body = (await response.json()) as TokenResponse
-  session.setAccess(body.access_token, body.expires_in)
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new ApiError(0, i18n.t('error.network'))
+  session.expire()
+  throw new ApiError(401, i18n.t('error.sessionEnded'))
 }
 
 async function errorMessage(response: Response) {

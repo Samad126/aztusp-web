@@ -29,6 +29,7 @@ export const en = {
   'error.network': 'Cannot reach the server. Check your connection and try again.',
   'error.portal': 'The university portal is not responding.',
   'error.signIn': 'Sign in failed.',
+  'error.sessionEnded': 'Your session has ended. Please sign in again.',
   'error.download': 'Download failed.',
   'error.invalid': 'Check the values you entered and try again.',
   'error.crash': 'Something went wrong. The error was reported.',
@@ -36,6 +37,7 @@ export const en = {
 
   'login.title': 'Welcome back',
   'login.subtitle': 'Sign in with your student portal account',
+  'login.sessionEnded': 'Your session has ended. Please sign in again to continue.',
   'login.footer': 'Your password is used to sign in and kept encrypted, so result notifications can check your scores. Signing out does not delete it.',
   'login.username': 'Username',
   'login.password': 'Password',

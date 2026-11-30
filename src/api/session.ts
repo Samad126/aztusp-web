@@ -25,6 +25,8 @@ let expiresAt = 0
 // Bumped whenever the session starts or ends, so a refresh that finishes after that is dropped.
 let generation = 0
 let unauthorizedHandler: (() => void) | null = null
+// Set when the sign-in ended by itself (not by signing out), so the sign-in page can say why the student is there.
+let endedNotice = false
 
 export const session = {
   /** Whether a student (or the demo) is signed in on this browser. A live session may still need a refresh first. */
@@ -86,6 +88,13 @@ export const session = {
   expire() {
     if (username === null) return
     session.clear()
+    endedNotice = true
     unauthorizedHandler?.()
+  },
+  /** Whether the last session ended by itself; reading it resets it, so the notice shows once. */
+  takeEndedNotice() {
+    const ended = endedNotice
+    endedNotice = false
+    return ended
   },
 }

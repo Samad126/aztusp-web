@@ -30,6 +30,7 @@ export const az: Record<MessageKey, string> = {
 
   'error.network': 'Serverə qoşulmaq mümkün olmadı. Bağlantını yoxlayıb yenidən cəhd edin.',
   'error.portal': 'Universitet portalı cavab vermir.',
+  'error.sessionEnded': 'Sessiyanız bitib. Zəhmət olmasa, yenidən daxil olun.',
   'error.signIn': 'Giriş alınmadı.',
   'error.download': 'Yükləmə alınmadı.',
   'error.invalid': 'Daxil etdiyiniz məlumatları yoxlayıb yenidən cəhd edin.',
@@ -37,6 +38,7 @@ export const az: Record<MessageKey, string> = {
   'error.reload': 'Yenidən yüklə',
 
   'login.title': 'Xoş gəlmisiniz',
+  'login.sessionEnded': 'Sessiyanız bitib. Davam etmək üçün yenidən daxil olun.',
   'login.subtitle': 'Tələbə portalı hesabınızla daxil olun',
   'login.footer': 'Parolunuz giriş üçün istifadə olunur və nəticə bildirişləri üçün şifrələnmiş şəkildə saxlanılır. Çıxış etdikdə silinmir.',
   'login.username': 'İstifadəçi adı',

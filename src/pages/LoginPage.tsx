@@ -4,6 +4,7 @@ import { Alert, Box, Button, CircularProgress, Stack, TextField, ToggleButton, T
 import AuthLayout from '../layouts/AuthLayout.tsx'
 import PasswordField from '../components/PasswordField.tsx'
 import { useAuth } from '../auth/AuthContext.ts'
+import { session } from '../api/session.ts'
 import { DEMO_USERNAME } from '../demo/student.ts'
 import { useTranslation } from 'react-i18next'
 
@@ -19,6 +20,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Sent here because the sign-in ended (expired or refused), not by signing out: say so once.
+  const [ended] = useState(() => session.takeEndedNotice())
   const demo = mode === 'demo'
 
   // A visitor sent here by DashboardLayout (for example after a 401) returns to the page they were on.
@@ -75,7 +78,7 @@ export default function LoginPage() {
             </ToggleButton>
           </ToggleButtonGroup>
 
-          {error && <Alert severity="error">{error}</Alert>}
+          {error ? <Alert severity="error">{error}</Alert> : ended && <Alert severity="info">{t('login.sessionEnded')}</Alert>}
           <TextField
             name="username"
             label={t('login.username')}
