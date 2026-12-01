@@ -6,6 +6,23 @@ const DSN: string | undefined = import.meta.env.VITE_SENTRY_DSN
 
 export const reportingEnabled = Boolean(DSN)
 
+// A reload or navigation cuts off the requests still in flight, and the browser reports them as "Failed to fetch",
+// the same as a real outage. Nothing is wrong then, so failures while the page is going away are not reported.
+let leaving = false
+
+/** Call right before reloading the page on purpose. Leaving by any other way is noticed through `pagehide`. */
+export function markPageLeaving() {
+  leaving = true
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', markPageLeaving)
+  // Back/forward cache: the same page comes back to life, so its requests count again.
+  window.addEventListener('pageshow', () => {
+    leaving = false
+  })
+}
+
 export function initErrorReporting(apiBase: string) {
   if (!DSN) return
   Sentry.init({
@@ -40,7 +57,7 @@ interface RequestInfo {
 
 /** fetch() threw: the request never got an answer (server down, proxy, CORS, or the device's network). */
 export function reportNetworkError(error: unknown, { method, path, api }: RequestInfo) {
-  if (!DSN) return
+  if (!DSN || leaving) return
   const endpoint = path.split('?')[0]
   Sentry.withScope((scope) => {
     scope.setTag('kind', 'network')
@@ -53,8 +70,10 @@ export function reportNetworkError(error: unknown, { method, path, api }: Reques
       connection: (navigator as { connection?: { effectiveType?: string } }).connection?.effectiveType ?? null,
       browserError: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
     })
-    scope.setFingerprint(['network', method, endpoint])
-    const reported = new Error(`Network error: ${method} ${endpoint}`)
+    // One issue for all of them: a dropped connection fails every request in flight, and one issue per endpoint
+    // would turn a single blip into several. The endpoint stays as a tag.
+    scope.setFingerprint(['network', api])
+    const reported = new Error(`Cannot reach the API (${method} ${endpoint})`)
     reported.name = 'NetworkError'
     Sentry.captureException(reported)
   })
