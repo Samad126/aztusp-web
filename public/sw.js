@@ -43,7 +43,8 @@ self.addEventListener('activate', (event) => {
 // Pages: try the network so a new deploy shows at once, and fall back to the stored shell when offline.
 async function networkFirst(request) {
   try {
-    const response = await fetch(request)
+    // no-cache: ask the server even when the browser's HTTP cache thinks its copy is fresh, or a deploy goes unseen.
+    const response = await fetch(request, { cache: 'no-cache' })
     if (response.ok) refreshShell(response.clone()).catch(() => {})
     return response
   } catch {
