@@ -8,6 +8,9 @@ import { useTranslation } from 'react-i18next'
 import { toNumber } from '../../lib/format.ts'
 import { SEMESTER_MAX } from '../../lib/grades.ts'
 
+// Attendance gives no points any more, so a `Davamiyyət` column is never a score (older API versions still send it).
+const isAttendance = (label: string) => /davamiyy/i.test(label)
+
 export default function ScoresTab({ courseId }: { courseId: string }) {
   const { t } = useTranslation()
   const scores = useApi<CourseScores>(endpoints.courseScores(courseId))
@@ -42,7 +45,7 @@ export default function ScoresTab({ courseId }: { courseId: string }) {
               </Typography>
             </Paper>
 
-            {data.components.map((component) => {
+            {data.components.filter((component) => !isAttendance(component.name)).map((component) => {
               const score = toNumber(component.score)
               const max = toNumber(component.max)
               const progress = score !== null && max ? Math.min(100, (score / max) * 100) : 0
@@ -66,7 +69,7 @@ export default function ScoresTab({ courseId }: { courseId: string }) {
             })}
           </Box>
 
-          {data.table.length > 0 && <RecordsTable title={t('course.scoreTable')} rows={data.table} searchable={false} />}
+          {data.table.length > 0 && <RecordsTable title={t('course.scoreTable')} rows={data.table.map((row) => Object.fromEntries(Object.entries(row).filter(([label]) => !isAttendance(label))))} searchable={false} />}
 
           {data.notes.map((note, index) => (
             <Alert key={index} severity="info" variant="outlined">
