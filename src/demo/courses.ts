@@ -89,6 +89,7 @@ function makeCourse(spec: CourseSpec, index: number): DemoCourse {
     body: `Hand in ${task.title.toLowerCase()} before the end date.`,
     links: [],
     attachments: [],
+    submission_files: [],
     can_submit: true,
   }))
 

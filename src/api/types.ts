@@ -168,6 +168,7 @@ export interface TaskDetail {
   body: string
   links: string[]
   attachments: Attachment[]
+  submission_files: Attachment[]
   can_submit: boolean
 }
 
