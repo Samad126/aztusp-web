@@ -6,6 +6,7 @@ import { useApi } from '../../api/useApi.ts'
 import type { CourseScores } from '../../api/types.ts'
 import { useTranslation } from 'react-i18next'
 import { toNumber } from '../../lib/format.ts'
+import { SEMESTER_MAX } from '../../lib/grades.ts'
 
 export default function ScoresTab({ courseId }: { courseId: string }) {
   const { t } = useTranslation()
@@ -32,6 +33,12 @@ export default function ScoresTab({ courseId }: { courseId: string }) {
               </Typography>
               <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
                 {data.total || '—'}
+                {data.total && (
+                  <Typography component="span" variant="h6" sx={{ color: 'text.secondary', fontWeight: 400 }}>
+                    {' '}
+                    / {SEMESTER_MAX}
+                  </Typography>
+                )}
               </Typography>
             </Paper>
 

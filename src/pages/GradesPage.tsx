@@ -11,7 +11,7 @@ import type { CourseGrades, GradesPage, ScoresPage, SemesterSummary } from '../a
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { toNumber } from '../lib/format.ts'
-import { courseTotal, letterFor } from '../lib/grades.ts'
+import { courseTotal, letterFor, MAX_POINTS } from '../lib/grades.ts'
 
 const summaryColumns = (t: TFunction): Column<SemesterSummary>[] => [
   { key: 'semester', header: t('grades.semester'), sortValue: (row) => row.semester, noWrap: true },
@@ -33,7 +33,7 @@ const pointCell = (value: string | null) => (value ? value : '—')
 const gradeColumns = (t: TFunction): Column<CourseGrades>[] => {
   const points = (key: keyof Pick<CourseGrades, 'quiz1' | 'midterm' | 'quiz2' | 'individual_work' | 'final'>, header: string): Column<CourseGrades> => ({
     key,
-    header,
+    header: `${header} (${MAX_POINTS[key]})`,
     align: 'right',
     sortValue: (row) => toNumber(row[key]),
     render: (row) => pointCell(row[key]),
@@ -48,7 +48,7 @@ const gradeColumns = (t: TFunction): Column<CourseGrades>[] => {
     points('final', t('grades.final')),
     {
       key: 'average',
-      header: t('grades.totalPoints'),
+      header: `${t('grades.totalPoints')} (100)`,
       align: 'right',
       sortValue: (row) => courseTotal(row) ?? toNumber(row.average),
       render: (row) => {

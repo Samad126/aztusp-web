@@ -16,6 +16,10 @@ export function letterFor(total: number): Letter {
   return LETTER_SCALE.find((step) => total >= step.min)?.letter ?? 'F'
 }
 
+/** Most points each part gives. Attendance gives none, so the semester adds up to 50 and the exam adds 50 more. */
+export const MAX_POINTS = { quiz1: 10, midterm: 20, quiz2: 10, individual_work: 10, final: 50 } as const
+export const SEMESTER_MAX = 50
+
 /** Points earned before the exam: Quiz 1, midterm, quiz 2 and individual work. */
 export function semesterPoints(row: CourseGrades): number {
   return [row.quiz1, row.midterm, row.quiz2, row.individual_work].reduce((sum, value) => sum + (toNumber(value) ?? 0), 0)

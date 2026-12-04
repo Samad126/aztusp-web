@@ -105,7 +105,7 @@ function makeCourse(spec: CourseSpec, index: number): DemoCourse {
           title: 'Weekly topics',
           rows: spec.topics.map((topic, week) => ({ week: String(week + 1), topic, hours: '6' })),
         },
-        { title: 'Assessment', text: 'Points come from the midterm, the activity grade and the final exam.' },
+        { title: 'Assessment', text: 'Up to 50 points come from the quizzes, the midterm and individual work, and 50 from the final exam.' },
       ],
     },
     items: {
@@ -146,8 +146,8 @@ const specs: CourseSpec[] = [
     teacher: 'Dr. Nigar Ismayilova',
     topics: ['Introduction to databases', 'The relational model', 'Relational algebra', 'SQL: queries and joins', 'Normalization', 'Transactions and concurrency', 'Indexes and query plans', 'NoSQL overview'],
     graded: [
-      { name: 'Midterm', max: 30, score: 24 },
-      { name: 'Activity', max: 20, score: 17 },
+      { name: 'Məşğələ', max: 40, score: 32 },
+      { name: 'Sərbəst iş', max: 10, score: 8 },
     ],
     notes: ['The final exam (50 points) is not graded yet.'],
     notices: [
@@ -170,8 +170,8 @@ const specs: CourseSpec[] = [
     teacher: 'Prof. Rashad Aliyev',
     topics: ['Processes and threads', 'CPU scheduling', 'Synchronization', 'Deadlocks', 'Memory management', 'Virtual memory', 'File systems', 'I/O and devices'],
     graded: [
-      { name: 'Midterm', max: 30, score: 21 },
-      { name: 'Activity', max: 20, score: 19 },
+      { name: 'Məşğələ', max: 40, score: 28 },
+      { name: 'Sərbəst iş', max: 10, score: 10 },
     ],
     notes: ['The final exam (50 points) is not graded yet.'],
     notices: [{ title: 'Tuesday lecture moved to room 2-09', author: 'Prof. Rashad Aliyev', date: '2026-10-06' }],
@@ -194,8 +194,8 @@ const specs: CourseSpec[] = [
     teacher: 'Dr. Kamran Huseynov',
     topics: ['Network models: OSI and TCP/IP', 'Physical and data link layers', 'IP addressing', 'Routing', 'TCP and UDP', 'HTTP and DNS', 'Network security basics', 'Wireless networks'],
     graded: [
-      { name: 'Midterm', max: 30, score: 26 },
-      { name: 'Activity', max: 20, score: 18 },
+      { name: 'Məşğələ', max: 40, score: 35 },
+      { name: 'Sərbəst iş', max: 10, score: 9 },
     ],
     notes: ['Scores are provisional until the department confirms them.'],
     notices: [{ title: 'Lab 1 is cancelled this week', author: 'Dr. Kamran Huseynov', date: '2026-10-05' }],
@@ -209,8 +209,8 @@ const specs: CourseSpec[] = [
     teacher: 'Dr. Tural Rzayev',
     topics: ['Basic probability', 'Conditional probability and Bayes', 'Random variables', 'Common distributions', 'Expectation and variance', 'Sampling distributions', 'Estimation', 'Hypothesis testing'],
     graded: [
-      { name: 'Midterm', max: 30, score: 15 },
-      { name: 'Activity', max: 20, score: 14 },
+      { name: 'Məşğələ', max: 40, score: 20 },
+      { name: 'Sərbəst iş', max: 10, score: 7 },
     ],
     notes: ['The final exam (50 points) is not graded yet.'],
     notices: [],
@@ -224,8 +224,8 @@ const specs: CourseSpec[] = [
     teacher: 'Dr. Leyla Mammadova',
     topics: ['Process models', 'Requirements and user stories', 'Use cases', 'System design', 'Testing strategies', 'Version control and CI', 'Project planning', 'Maintenance and refactoring'],
     graded: [
-      { name: 'Midterm', max: 30, score: 28 },
-      { name: 'Activity', max: 20, score: 20 },
+      { name: 'Məşğələ', max: 40, score: 37 },
+      { name: 'Sərbəst iş', max: 10, score: 10 },
     ],
     notes: ['Scores are provisional until the department confirms them.'],
     notices: [{ title: 'Team formation for the course project', author: 'Dr. Leyla Mammadova', date: '2026-09-14' }],
