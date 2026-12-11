@@ -267,6 +267,7 @@ export const az: Record<MessageKey, string> = {
   'tasks.noText': 'Bu tapşırığın mətni yoxdur.',
   'tasks.submitTitle': 'İşi təhvil ver',
   'tasks.submitHint': 'Bir və ya iki fayl seçin, hər biri ən çoxu 20 MB. Bu, işinizi müəllimə göndərir.',
+  'tasks.dropHint': 'Faylları bura sürüşdürüb buraxın və ya',
   'tasks.chooseFiles': 'Fayl seç',
   'tasks.submit': 'Təhvil ver',
   'tasks.submitted': 'Təhvil verildi.',

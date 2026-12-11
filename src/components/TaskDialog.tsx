@@ -9,6 +9,7 @@ import { endpoints } from '../api/endpoints.ts'
 import type { Attachment, TaskDetail } from '../api/types.ts'
 import { formatDate } from '../lib/format.ts'
 import AttachmentButton from './AttachmentButton.tsx'
+import FileDropZone from './FileDropZone.tsx'
 import KeyValueGrid from './KeyValueGrid.tsx'
 import RecordDialog from './RecordDialog.tsx'
 
@@ -186,8 +187,7 @@ function SubmitForm({
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
 
-  const choose = (list: FileList | null) => {
-    const chosen = Array.from(list ?? [])
+  const choose = (chosen: File[]) => {
     setDone(false)
     setFiles(chosen)
     if (chosen.length > freeSlots) setError(t('tasks.tooMany', { count: freeSlots }))
@@ -228,17 +228,30 @@ function SubmitForm({
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           {t('tasks.submitHint')}
         </Typography>
-        <Box>
-          <Button component="label" variant="outlined" size="small" startIcon={<UploadFileIcon />} disabled={busy}>
-            {t('tasks.chooseFiles')}
-            <input hidden type="file" multiple onChange={(event) => { choose(event.target.files); event.target.value = '' }} />
-          </Button>
-        </Box>
-        {files.map((file) => (
-          <Typography key={file.name} variant="body2" noWrap>
-            {file.name}
-          </Typography>
-        ))}
+        <FileDropZone onFiles={choose} disabled={busy}>
+          <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {t('tasks.dropHint')}
+            </Typography>
+            <Button component="label" variant="outlined" size="small" startIcon={<UploadFileIcon />} disabled={busy}>
+              {t('tasks.chooseFiles')}
+              <input
+                hidden
+                type="file"
+                multiple
+                onChange={(event) => {
+                  choose(Array.from(event.target.files ?? []))
+                  event.target.value = ''
+                }}
+              />
+            </Button>
+            {files.map((file) => (
+              <Typography key={file.name} variant="body2" noWrap sx={{ maxWidth: '100%' }}>
+                {file.name}
+              </Typography>
+            ))}
+          </Stack>
+        </FileDropZone>
         {error && <Alert severity="error">{error}</Alert>}
         {done && <Alert severity="success">{t('tasks.submitted')}</Alert>}
         <Box>

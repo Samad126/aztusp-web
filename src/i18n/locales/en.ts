@@ -265,6 +265,7 @@ export const en = {
   'tasks.noText': 'This task has no text.',
   'tasks.submitTitle': 'Hand in your work',
   'tasks.submitHint': 'Choose one or two files, up to 20 MB each. This sends your work to the teacher.',
+  'tasks.dropHint': 'Drag and drop files here, or',
   'tasks.chooseFiles': 'Choose files',
   'tasks.submit': 'Hand in',
   'tasks.submitted': 'Handed in.',
