@@ -1,5 +1,3 @@
-import type { GridBlock } from '../../api/types.ts'
-
 /** The lesson times the university prints across its timetable, in order. The channel's grid numbers its rows 1, 2, … in this order. */
 export const LESSON_TIMES = [
   '9:00-10:20',
@@ -156,41 +154,9 @@ export function buildList(rows: Record<string, string>[]): ScheduleDay[] {
   return [...week, ...others]
 }
 
-/** The grid from the `grids` response: its times across the top, and each weekday's cards in each time. */
-export function gridFromApi(block: GridBlock): ScheduleGrid {
-  return {
-    slots: block.times,
-    days: block.days.map((day) => ({
-      name: day.day,
-      index: weekdayIndex(day.day),
-      cells: block.times.map((time) => {
-        const lesson = day.lessons.find((entry) => entry.time === time)
-        // An identical card is kept once, as it is in the list.
-        const seen = new Set<string>()
-        return (lesson?.cards ?? [])
-          .map((card) => ({
-            time,
-            week: card.week,
-            course: card.course,
-            type: card.type,
-            room: card.room,
-            teacher: card.teacher,
-          }))
-          .filter((item) => {
-            const key = JSON.stringify(item)
-            if (seen.has(key)) return false
-            seen.add(key)
-            return true
-          })
-          .sort((a, b) => weekRank(a.week) - weekRank(b.week))
-      }),
-    })),
-  }
-}
-
 /**
  * Lays the lessons of `buildList` out as a grid: a column for every lesson time (the usual lesson times, plus any others
- * the lessons use) and a row for every school day. Used for the university's own timetable, which has no `grids`.
+ * the lessons use) and a row for every school day.
  */
 export function buildGrid(days: ScheduleDay[]): ScheduleGrid {
   const used = days.flatMap((day) => day.items.map((item) => slotTime(item.time)))

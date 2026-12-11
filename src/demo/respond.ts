@@ -1,5 +1,5 @@
 import { endpoints } from '../api/endpoints.ts'
-import type { CourseTab, ScheduleView } from '../api/types.ts'
+import type { CourseTab } from '../api/types.ts'
 import i18n from '../i18n/index.ts'
 import { demoCourses } from './courses.ts'
 import { ATTACHMENT_PATH, attachmentText, noticeDetails, noticesPage } from './notices.ts'
@@ -18,6 +18,7 @@ const responses = new Map<string, unknown>([
   [endpoints.preferences, preferences],
   [endpoints.telegram, telegram],
   [endpoints.courses, demoCourses.map((demo) => demo.course)],
+  [endpoints.schedule, scheduleFor()],
 ])
 for (const detail of noticeDetails) responses.set(endpoints.notice(detail.id), detail)
 for (const demo of demoCourses) {
@@ -41,12 +42,6 @@ export function demoResponse(method: string, path: string): Response {
   if (method.toUpperCase() !== 'GET') return json({ detail: i18n.t('demo.readOnly') }, 403)
   if (path.startsWith(ATTACHMENT_PATH)) {
     return new Response(attachmentText, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
-  }
-  // The schedule depends on `?view=`, which is read here. The API's default view is list.
-  const [pathname, query = ''] = path.split('?')
-  if (pathname === endpoints.schedule) {
-    const view: ScheduleView = new URLSearchParams(query).get('view') === 'grid' ? 'grid' : 'list'
-    return json(scheduleFor(view))
   }
   const body = responses.get(path)
   // Anything without sample data, such as a profile photo, looks the same as it does for a student without one.

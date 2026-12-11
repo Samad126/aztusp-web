@@ -23,7 +23,7 @@ import type { SchedulePage as ScheduleData, ScheduleView } from '../api/types.ts
 import { weekLabel } from '../i18n/index.ts'
 import { formatDateTime } from '../lib/format.ts'
 import { readStorage, writeStorage } from '../lib/storage.ts'
-import { buildGrid, buildList, gridFromApi } from '../lib/timetable/model.ts'
+import { buildGrid, buildList } from '../lib/timetable/model.ts'
 import { currentWeek, resolveWeek, type WeekFilter } from '../lib/timetable/week.ts'
 
 const VIEW_KEY = 'userhelper-schedule-view'
@@ -43,13 +43,11 @@ export default function SchedulePage() {
   // The week filter starts on the week today falls in (Baku time, counted from 15 September).
   const [weekFilter, setWeekFilter] = useState<WeekFilter>('current')
   const week = resolveWeek(weekFilter)
-  // The API fills `grids` for `view=grid` and `sections` for `view=list`. The university's own timetable is in `sections`
-  // in both, so when `grids` is empty the sections are shown in the chosen view.
+  // One response serves both views: the rows are laid out as a list or a grid here, so switching view makes no request.
   // Opens on the copy saved in this browser; a changed timetable from the background check waits for the student.
-  const schedule = useStoredApi<ScheduleData>(`${endpoints.schedule}?view=${view}`, 'schedule')
+  const schedule = useStoredApi<ScheduleData>(endpoints.schedule, 'schedule')
   // The snackbar closes on its own or when dismissed; the alert above the timetable stays until the update is applied.
   const [dismissed, setDismissed] = useState<ScheduleData | undefined>()
-  const grids = schedule.data?.grids ?? []
   const semesters = schedule.data?.sections.semesters ?? []
 
   return (
@@ -157,13 +155,10 @@ export default function SchedulePage() {
         </Alert>
       </Snackbar>
       <Async loading={schedule.loading} error={schedule.data === undefined ? schedule.error : undefined} onRetry={schedule.reload} rows={6}>
-        {grids.length === 0 && semesters.length === 0 ? (
+        {semesters.length === 0 ? (
           <EmptyState title={t('schedule.empty')}>{t('schedule.emptyHint')}</EmptyState>
         ) : (
           <Stack spacing={3}>
-            {grids.map((block, index) => (
-              <TimetableGrid key={`grid-${index}`} title={block.title} grid={gridFromApi(block)} week={week} />
-            ))}
             {semesters.map((semester, index) => {
               const title = semester.title ?? t('schedule.semester', { n: index + 1 })
               if (semester.rows.length === 0) {

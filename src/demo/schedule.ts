@@ -1,11 +1,10 @@
-import { LESSON_TIMES } from '../lib/timetable/model.ts'
-import type { GridBlock, SchedulePage, ScheduleView } from '../api/types.ts'
+import type { SchedulePage } from '../api/types.ts'
 
 // Sample data for demo mode. Every person, email and number here is made up.
 
 // The timetable the API returns when the university has no lessons: the schedule channel's PDFs, one block per group.
-// `view=list` gives a row per session, and `view=grid` a grid per group. The values are the API's: English weekdays,
-// `lecture` or `lab`, and `upper`, `lower` or `both` for the week.
+// Each block has a row per session. The values are the API's: English weekdays, `lecture` or `lab`, and `upper`,
+// `lower` or `both` for the week.
 const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']
 const EVERY_WEEK = 'both'
 const ALT_WEEK = 'lower'
@@ -65,42 +64,14 @@ function listRows(cards: DemoCard[]): Record<string, string>[] {
     }))
 }
 
-/** One group's grid as `view=grid` gives it: every weekday, and a cell for every lesson time. */
-function gridBlock(title: string, cards: DemoCard[]): GridBlock {
-  return {
-    title,
-    times: LESSON_TIMES,
-    days: WEEKDAYS.map((day, dayIndex) => ({
-      day,
-      lessons: LESSON_TIMES.map((time) => ({
-        time,
-        cards: cards
-          .filter((card) => card.day === dayIndex && card.time === time)
-          .map((card) => ({
-            type: typeOf(card),
-            week: card.week,
-            course: card.course,
-            teacher: card.teacher,
-            room: card.room,
-          })),
-      })),
-    })),
-  }
-}
-
-/**
- * The schedule as `GET /me/schedule?view=` returns it. `list` fills `sections`, and `grid` fills `grids` and leaves
- * `sections` empty. Either way there is one block per group, titled the way the API titles it.
- */
-export function scheduleFor(view: ScheduleView): SchedulePage {
+/** The schedule as `GET /me/schedule` returns it: one block per group in `sections`, titled the way the API titles it. */
+export function scheduleFor(): SchedulePage {
   const blocks = Object.entries(groups)
   return {
     name: 'Schedule',
     url: '',
     sections: {
-      semesters:
-        view === 'list' ? blocks.map(([group, cards]) => ({ title: `${group} Dərs cədvəli`, rows: listRows(cards) })) : [],
+      semesters: blocks.map(([group, cards]) => ({ title: `${group} Dərs cədvəli`, rows: listRows(cards) })),
     },
-    grids: view === 'grid' ? blocks.map(([group, cards]) => gridBlock(`${group} Dərs cədvəli`, cards)) : [],
   }
 }
