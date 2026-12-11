@@ -26,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // The answer also sets the refresh cookie; the access token is kept in memory only.
     const { access_token, expires_in } = await apiPost<TokenResponse>(endpoints.login, { username: user, password })
     clearApiCache()
+    clearStoredApi(user)
     session.start(user, access_token, expires_in)
     setDemo(false)
     setUsername(user)
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Demo mode needs no login: the session only tells the app to answer from the sample data.
   const startDemo = useCallback(() => {
     clearApiCache()
+    clearStoredApi()
     session.startDemo(DEMO_USERNAME)
     setDemo(true)
     setUsername(DEMO_USERNAME)

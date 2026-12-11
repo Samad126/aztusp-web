@@ -39,13 +39,17 @@ function writeStored<T>(key: string | null, data: T, at: number) {
   }
 }
 
-/** Drops every saved response. Called on sign-out, so a shared computer keeps nobody's data. */
-export function clearStoredApi() {
+/**
+ * Drops the saved responses of everyone but `keep`, or all of them when no username is given. Sign-out drops all, and a
+ * sign-in drops other students' copies, so a shared computer never keeps someone's data after their session expired.
+ */
+export function clearStoredApi(keep?: string) {
+  const kept = keep === undefined ? null : `${PREFIX}${keep}:`
   try {
     const keys: string[] = []
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i)
-      if (key?.startsWith(PREFIX)) keys.push(key)
+      if (key?.startsWith(PREFIX) && !(kept && key.startsWith(kept))) keys.push(key)
     }
     keys.forEach((key) => window.localStorage.removeItem(key))
   } catch {
