@@ -2,6 +2,13 @@
   "name": "userhelper",
   "private": true,
   "version": "0.23.0",
+  "description": "React + MUI dashboard for AzTU students: courses, grades, attendance, timetable and notices from their university account.",
+  "license": "MIT",
+  "homepage": "https://aztu.alakbaroff.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Samad126/aztusp-web.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
