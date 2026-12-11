@@ -4,6 +4,7 @@ import { endpoints } from '../api/endpoints.ts'
 import { session } from '../api/session.ts'
 import type { TokenResponse } from '../api/types.ts'
 import { clearApiCache } from '../api/useApi.ts'
+import { clearStoredApi } from '../api/useStoredApi.ts'
 import { DEMO_USERNAME } from '../demo/student.ts'
 import { AuthContext } from './AuthContext.ts'
 
@@ -50,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     session.clear()
     clearApiCache()
+    clearStoredApi()
     setDemo(false)
     setUsername(null)
   }, [])

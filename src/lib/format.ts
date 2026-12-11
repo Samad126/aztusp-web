@@ -63,3 +63,8 @@ export function formatDate(value: string | null | undefined, language: string) {
   if (date.getUTCMonth() !== month - 1) return value ?? ''
   return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
 }
+
+/** A moment as `11 Dec 2026, 14:05` (or the language's own order), on the browser's clock. */
+export function formatDateTime(ms: number, language: string) {
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { dateStyle: 'medium', timeStyle: 'short' }).format(ms)
+}
