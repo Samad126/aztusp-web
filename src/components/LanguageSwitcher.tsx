@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, ListItemText, Menu, MenuItem } from '@mui/material'
 import TranslateIcon from '@mui/icons-material/Translate'
 import { useTranslation } from 'react-i18next'
+import { useBackClose } from '../lib/backClose.ts'
 import { languages } from '../i18n/languages.ts'
 
 /** Compact language menu for headers where the full settings control doesn't fit. */
@@ -9,6 +10,7 @@ export default function LanguageSwitcher({ compact = false }: { compact?: boolea
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  useBackClose(anchor !== null, () => setAnchor(null))
   const active = languages.find((item) => item.code === language)
 
   return (

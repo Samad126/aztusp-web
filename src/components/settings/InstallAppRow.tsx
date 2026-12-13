@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Typography } from '@mui/material'
 import DownloadIcon from '@mui/icons-material/Download'
 import { useTranslation } from 'react-i18next'
+import { useBackClose } from '../../lib/backClose.ts'
 import { promptInstall, useInstallState } from '../../pwa/installPrompt.ts'
 import SettingRow from './SettingRow.tsx'
 
@@ -10,6 +11,7 @@ export default function InstallAppRow() {
   const { t } = useTranslation()
   const state = useInstallState()
   const [iosHelpOpen, setIosHelpOpen] = useState(false)
+  useBackClose(iosHelpOpen, () => setIosHelpOpen(false))
 
   if (state === 'installed' || state === 'unsupported') return null
 

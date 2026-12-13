@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Avatar, Box, Button, ButtonBase, CircularProgress, Divider, Popover, Typography } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
 import { useTranslation } from 'react-i18next'
+import { useBackClose } from '../lib/backClose.ts'
 import { endpoints } from '../api/endpoints.ts'
 import { usePhotoUrl } from '../api/photo.ts'
 import { useApi } from '../api/useApi.ts'
@@ -18,6 +19,7 @@ export default function AccountMenu() {
   const profile = useApi<ProfilePage>(endpoints.profile)
   const photo = usePhotoUrl()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  useBackClose(anchor !== null, () => setAnchor(null))
 
   const info = profile.data?.pairs.info
   // Until the profile has loaded, the login name stands in for the full name.

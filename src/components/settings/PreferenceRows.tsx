@@ -6,6 +6,7 @@ import { endpoints } from "../../api/endpoints.ts";
 import type { Preferences, StartPage } from "../../api/types.ts";
 import { fetchCached } from "../../api/useApi.ts";
 import { useAuth } from "../../auth/AuthContext.ts";
+import { useBackClose } from "../../lib/backClose.ts";
 import { readStartPage, writeStartPage } from "../../lib/startPage.ts";
 import { startPages } from "../../navigation.ts";
 import SettingRow from "./SettingRow.tsx";
@@ -16,6 +17,9 @@ export default function PreferenceRows() {
   const { username, demo } = useAuth();
   const [saved, setSaved] = useState<Preferences | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Controlled so the Back button can close the start page list too.
+  const [pickerOpen, setPickerOpen] = useState(false);
+  useBackClose(pickerOpen, () => setPickerOpen(false));
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +70,9 @@ export default function PreferenceRows() {
             size="small"
             value={saved?.start_page ?? "home"}
             disabled={disabled}
+            open={pickerOpen}
+            onOpen={() => setPickerOpen(true)}
+            onClose={() => setPickerOpen(false)}
             onChange={(event) =>
               saved &&
               void save({

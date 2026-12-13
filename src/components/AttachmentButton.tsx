@@ -7,6 +7,7 @@ import VisibilityIcon from '@mui/icons-material/VisibilityOutlined'
 import { useTranslation } from 'react-i18next'
 import { downloadFile } from '../api/client.ts'
 import type { Attachment } from '../api/types.ts'
+import { useBackClose } from '../lib/backClose.ts'
 import { mayPreview } from '../lib/filePreview.ts'
 
 const FilePreviewDialog = lazy(() => import('./preview/FilePreviewDialog.tsx'))
@@ -24,6 +25,7 @@ export default function AttachmentButton({ attachment }: { attachment: Attachmen
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const canPreview = mayPreview(attachment.name)
+  useBackClose(anchor !== null, () => setAnchor(null))
 
   const handleDownload = async () => {
     setAnchor(null)

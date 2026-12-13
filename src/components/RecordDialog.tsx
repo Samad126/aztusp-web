@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Alert, Box, Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { useTranslation } from 'react-i18next'
+import { useBackClose } from '../lib/backClose.ts'
 import type { Attachment } from '../api/types.ts'
 import AttachmentButton from './AttachmentButton.tsx'
 import { ErrorState } from './PageState.tsx'
@@ -41,6 +42,7 @@ export default function RecordDialog({
   after?: ReactNode
 }) {
   const { t } = useTranslation()
+  useBackClose(open, onClose)
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" scroll="paper">
