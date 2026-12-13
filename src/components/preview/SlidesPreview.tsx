@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Box, CircularProgress } from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import { fixSymbolFonts } from '../../lib/symbolFonts.ts'
 
 /**
  * A PowerPoint deck drawn slide by slide with its real layout (backgrounds, shapes, positioned text, pictures, tables,
@@ -29,6 +30,8 @@ export default function SlidesPreview({ blob }: { blob: Blob }) {
           listOptions: { windowed: true, initialSlides: 3, batchSize: 4 },
           // Only EMF pictures with a PDF inside need pdf.js; leaving it out keeps a deck from loading it.
           pdfjs: false,
+          // Bullets drawn with Wingdings/Symbol would be empty boxes without those fonts; fixed per slide as it mounts.
+          onSlideRendered: (_index, element) => fixSymbolFonts(element),
           signal: controller.signal,
         })
         if (controller.signal.aborted) viewer.destroy()

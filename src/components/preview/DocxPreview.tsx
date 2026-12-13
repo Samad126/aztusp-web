@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Box, CircularProgress } from '@mui/material'
 import { useTranslation } from 'react-i18next'
+import { fixSymbolFonts } from '../../lib/symbolFonts.ts'
 
 /** A Word document drawn as pages by docx-preview, loaded only when one is opened. */
 export default function DocxPreview({ blob }: { blob: Blob }) {
@@ -23,7 +24,12 @@ export default function DocxPreview({ blob }: { blob: Blob }) {
           useBase64URL: true,
         }),
       )
-      .then(() => !cancelled && setState('done'))
+      .then(() => {
+        if (cancelled) return
+        // Bullets and symbols in Wingdings/Symbol would show as empty boxes without those fonts.
+        fixSymbolFonts(container)
+        setState('done')
+      })
       .catch(() => !cancelled && setState('failed'))
     return () => {
       cancelled = true
