@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
 import type { OcrResult } from '../../lib/ocr.ts'
 import OcrBar, { OcrBadge, type OcrState } from './OcrBar.tsx'
+import { installPdfFontSubstitutes, PDF_FONTS_URL } from './pdfFontSubstitutes.ts'
 import OcrLayer from './OcrLayer.tsx'
 import { textLayerSx } from './textLayer.ts'
 
@@ -13,7 +14,13 @@ const loadPdfjs = () => import('pdfjs-dist')
 async function openPdf(data: ArrayBuffer): Promise<PDFDocumentLoadingTask> {
   const [pdfjs, worker] = await Promise.all([loadPdfjs(), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default
-  return pdfjs.getDocument({ data })
+  // Fonts a PDF names without including are drawn with metric-compatible look-alikes on devices that lack them.
+  installPdfFontSubstitutes()
+  return pdfjs.getDocument({
+    data,
+    // pdf.js's own files: Liberation Sans for Arial/Helvetica, and the Symbol and Dingbats fonts.
+    standardFontDataUrl: PDF_FONTS_URL,
+  })
 }
 
 // Canvas pixels per CSS pixel are capped, so zooming far into a long PDF doesn't use up the phone's memory.
