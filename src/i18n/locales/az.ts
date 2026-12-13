@@ -380,10 +380,6 @@ export const az: Record<MessageKey, string> = {
   'preview.failed': 'Fayl göstərilə bilmədi. Açmaq üçün yükləyin.',
   'preview.empty': 'Fayl boşdur.',
   'preview.page': 'Səhifə {n} / {total}',
-  'preview.slide': 'Slayd {n} / {total}',
-  'preview.slidesNote': 'Slaydların mətni, şəkilləri və cədvəlləri, orijinal tərtibat olmadan.',
-  'preview.emptySlide': 'Bu slaydda mətn yoxdur.',
-  'preview.notes': 'Qeydlər',
   'preview.sheetTruncated': 'Yalnız ilk 500 sətir və 40 sütun göstərilir.',
   'preview.textTruncated': 'Faylın yalnız ilk 1 MB-ı göstərilir.',
 }

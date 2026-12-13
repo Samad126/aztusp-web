@@ -378,10 +378,6 @@ export const en = {
   'preview.failed': 'This file could not be shown. Download it to open it.',
   'preview.empty': 'The file is empty.',
   'preview.page': 'Page {n} of {total}',
-  'preview.slide': 'Slide {n} of {total}',
-  'preview.slidesNote': 'Slide text, pictures and tables, without the original layout.',
-  'preview.emptySlide': 'No text on this slide.',
-  'preview.notes': 'Notes',
   'preview.sheetTruncated': 'Only the first 500 rows and 40 columns are shown.',
   'preview.textTruncated': 'Only the first 1 MB of the file is shown.',
 }

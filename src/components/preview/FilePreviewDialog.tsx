@@ -113,7 +113,7 @@ export default function FilePreviewDialog({ attachment, open, onClose }: { attac
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" fullScreen={phone} scroll="paper">
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pr: 1 }}>
-        <Typography variant="h6" noWrap sx={{ flexGrow: 1, minWidth: 0, fontWeight: 700 }} title={file?.name ?? attachment.name}>
+        <Typography variant="h6" component="span" noWrap sx={{ flexGrow: 1, minWidth: 0, fontWeight: 700 }} title={file?.name ?? attachment.name}>
           {file?.name ?? attachment.name}
         </Typography>
         <Tooltip title={t('preview.download')}>

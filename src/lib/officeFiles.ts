@@ -1,22 +1,6 @@
-// Reads the text, pictures and tables out of .pptx and .xlsx files (zipped XML) so they can be shown without Office.
-// Loaded on demand: only a preview of one of these files pulls in JSZip.
+// Reads the cell values out of .xlsx files (zipped XML) so they can be shown without Office.
+// Loaded on demand: only a preview of a workbook pulls in JSZip.
 import JSZip from 'jszip'
-
-export interface SlideBlock {
-  kind: 'title' | 'text' | 'image' | 'table'
-  /** Lines of text for `title` and `text`. */
-  lines?: string[]
-  /** Object URL of the picture for `image`; revoke it with `revokeSlides`. */
-  src?: string
-  /** Cells for `table`. */
-  rows?: string[][]
-}
-
-export interface Slide {
-  number: number
-  blocks: SlideBlock[]
-  notes: string[]
-}
 
 export interface Sheet {
   name: string
@@ -72,89 +56,6 @@ async function relationships(zip: JSZip, part: string): Promise<Map<string, stri
 function relId(node: Element, attribute: string): string | null {
   for (const attr of Array.from(node.attributes)) if (attr.localName === attribute && attr.prefix === 'r') return attr.value
   return null
-}
-
-function paragraphs(node: Element): string[] {
-  return all(node, 'p')
-    .filter((p) => p.namespaceURI?.includes('drawingml'))
-    .map((p) => all(p, 't').map((t) => t.textContent ?? '').join(''))
-    .filter((line) => line.trim() !== '')
-}
-
-const IMAGE_TYPES: Record<string, string> = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml', webp: 'image/webp',
-}
-
-async function slideBlocks(zip: JSZip, rels: Map<string, string>, doc: Document): Promise<SlideBlock[]> {
-  const tree = all(doc, 'spTree')[0]
-  if (!tree) return []
-  const blocks: SlideBlock[] = []
-  // Walks shapes in drawing order; groups hold more shapes.
-  const walk = async (container: Element) => {
-    for (const shape of Array.from(container.children)) {
-      if (shape.localName === 'grpSp') {
-        await walk(shape)
-      } else if (shape.localName === 'sp') {
-        const lines = paragraphs(shape)
-        if (!lines.length) continue
-        const placeholder = all(shape, 'ph')[0]?.getAttribute('type') ?? ''
-        blocks.push({ kind: placeholder === 'title' || placeholder === 'ctrTitle' ? 'title' : 'text', lines })
-      } else if (shape.localName === 'pic') {
-        const blip = all(shape, 'blip')[0]
-        const target = blip && rels.get(relId(blip, 'embed') ?? '')
-        const file = target ? zip.file(target) : null
-        const type = target ? IMAGE_TYPES[target.split('.').pop()?.toLowerCase() ?? ''] : undefined
-        // EMF/WMF pictures (common in older decks) can't be drawn by browsers, so they are skipped.
-        if (file && type) blocks.push({ kind: 'image', src: URL.createObjectURL(new Blob([await file.async('arraybuffer')], { type })) })
-      } else if (shape.localName === 'graphicFrame') {
-        const table = all(shape, 'tbl')[0]
-        if (table) {
-          const rows = all(table, 'tr').map((tr) => children(tr, 'tc').map((tc) => paragraphs(tc).join('\n')))
-          if (rows.some((row) => row.some(Boolean))) blocks.push({ kind: 'table', rows })
-        }
-      }
-    }
-  }
-  await walk(tree)
-  // A deck without placeholders: treat the first text as the title so each slide still has a heading.
-  if (!blocks.some((block) => block.kind === 'title')) {
-    const first = blocks.find((block) => block.kind === 'text')
-    if (first && first.lines!.length === 1) first.kind = 'title'
-  }
-  return blocks
-}
-
-export async function readSlides(data: Blob): Promise<Slide[]> {
-  const zip = await JSZip.loadAsync(await data.arrayBuffer())
-  const presentation = await xml(zip, 'ppt/presentation.xml')
-  const rels = await relationships(zip, 'ppt/presentation.xml')
-  // The deck's order is the slide list in presentation.xml, not the file numbers.
-  let parts = presentation ? all(presentation, 'sldId').map((id) => rels.get(relId(id, 'id') ?? '')).filter((p): p is string => !!p) : []
-  if (!parts.length) {
-    parts = Object.keys(zip.files)
-      .filter((path) => /^ppt\/slides\/slide\d+\.xml$/.test(path))
-      .sort((a, b) => Number(/(\d+)\.xml$/.exec(a)![1]) - Number(/(\d+)\.xml$/.exec(b)![1]))
-  }
-  const slides: Slide[] = []
-  for (const [index, part] of parts.entries()) {
-    const doc = await xml(zip, part)
-    if (!doc) continue
-    const slideRels = await relationships(zip, part)
-    const notesPart = [...slideRels.values()].find((path) => path.includes('notesSlide'))
-    const notesDoc = notesPart ? await xml(zip, notesPart) : null
-    // Notes slides also carry the slide number and a picture of the slide; only the body placeholder is the notes.
-    const notes = notesDoc
-      ? all(notesDoc, 'sp')
-          .filter((sp) => all(sp, 'ph')[0]?.getAttribute('type') === 'body')
-          .flatMap(paragraphs)
-      : []
-    slides.push({ number: index + 1, blocks: await slideBlocks(zip, slideRels, doc), notes })
-  }
-  return slides
-}
-
-export function revokeSlides(slides: Slide[]) {
-  for (const slide of slides) for (const block of slide.blocks) if (block.src) URL.revokeObjectURL(block.src)
 }
 
 function columnIndex(ref: string): number {
