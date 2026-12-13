@@ -8,10 +8,12 @@ import './pwa/installPrompt.ts'
 import { registerServiceWorker } from './pwa/serviceWorker.ts'
 import { API_BASE } from './api/client.ts'
 import { initErrorReporting } from './lib/errorReporting.ts'
+import { reloadOnStaleImports } from './lib/staleBuild.ts'
 
 // First, so errors during startup are reported too.
 initErrorReporting(API_BASE)
 registerServiceWorker()
+reloadOnStaleImports()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

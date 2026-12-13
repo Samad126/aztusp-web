@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import {
   Alert,
   Box,
@@ -19,6 +19,7 @@ import DownloadIcon from '@mui/icons-material/Download'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
 import ZoomOutIcon from '@mui/icons-material/ZoomOut'
 import { useTranslation } from 'react-i18next'
+import { lazyWithReload } from '../../lib/staleBuild.ts'
 import { useBackClose } from '../../lib/backClose.ts'
 import { fetchFile, isAbort, saveBlob, type FetchedFile } from '../../api/client.ts'
 import type { Attachment } from '../../api/types.ts'
@@ -28,11 +29,11 @@ import { clampZoom, MAX_ZOOM, MIN_ZOOM, type ZoomAnchor } from '../../lib/zoom.t
 import ZoomArea from './ZoomArea.tsx'
 
 // The viewers pull in pdf.js, docx-preview or JSZip, so each loads only when a file of its kind is opened.
-const PdfPreview = lazy(() => import('./PdfPreview.tsx'))
-const DocxPreview = lazy(() => import('./DocxPreview.tsx'))
-const SlidesPreview = lazy(() => import('./SlidesPreview.tsx'))
-const SheetPreview = lazy(() => import('./SheetPreview.tsx'))
-const ImagePreview = lazy(() => import('./ImagePreview.tsx'))
+const PdfPreview = lazyWithReload(() => import('./PdfPreview.tsx'))
+const DocxPreview = lazyWithReload(() => import('./DocxPreview.tsx'))
+const SlidesPreview = lazyWithReload(() => import('./SlidesPreview.tsx'))
+const SheetPreview = lazyWithReload(() => import('./SheetPreview.tsx'))
+const ImagePreview = lazyWithReload(() => import('./ImagePreview.tsx'))
 
 // Past this a plain-text file is cut, so a huge log doesn't freeze the page.
 const MAX_TEXT = 1_000_000

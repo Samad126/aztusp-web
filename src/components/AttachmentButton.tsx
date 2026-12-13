@@ -1,16 +1,17 @@
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Box, Button, CircularProgress, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import DownloadIcon from '@mui/icons-material/Download'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import VisibilityIcon from '@mui/icons-material/VisibilityOutlined'
 import { useTranslation } from 'react-i18next'
+import { lazyWithReload } from '../lib/staleBuild.ts'
 import { downloadFile } from '../api/client.ts'
 import type { Attachment } from '../api/types.ts'
 import { useBackClose } from '../lib/backClose.ts'
 import { mayPreview } from '../lib/filePreview.ts'
 
-const FilePreviewDialog = lazy(() => import('./preview/FilePreviewDialog.tsx'))
+const FilePreviewDialog = lazyWithReload(() => import('./preview/FilePreviewDialog.tsx'))
 
 /**
  * An attached file of a notice, material or task. It opens a menu below it to preview the file in the app or download
