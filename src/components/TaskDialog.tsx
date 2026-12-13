@@ -10,6 +10,7 @@ import type { Attachment, TaskDetail } from '../api/types.ts'
 import { formatDate } from '../lib/format.ts'
 import AttachmentButton from './AttachmentButton.tsx'
 import FileDropZone from './FileDropZone.tsx'
+import FileName from './FileName.tsx'
 import KeyValueGrid from './KeyValueGrid.tsx'
 import RecordDialog from './RecordDialog.tsx'
 
@@ -246,9 +247,7 @@ function SubmitForm({
               />
             </Button>
             {files.map((file) => (
-              <Typography key={file.name} variant="body2" noWrap sx={{ maxWidth: '100%' }}>
-                {file.name}
-              </Typography>
+              <FileName key={file.name} name={file.name} />
             ))}
           </Stack>
         </FileDropZone>

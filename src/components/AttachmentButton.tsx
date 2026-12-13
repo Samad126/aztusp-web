@@ -10,6 +10,7 @@ import { downloadFile } from '../api/client.ts'
 import type { Attachment } from '../api/types.ts'
 import { useBackClose } from '../lib/backClose.ts'
 import { mayPreview } from '../lib/filePreview.ts'
+import FileName from './FileName.tsx'
 
 const FilePreviewDialog = lazyWithReload(() => import('./preview/FilePreviewDialog.tsx'))
 
@@ -49,7 +50,9 @@ export default function AttachmentButton({ attachment }: { attachment: Attachmen
   }
 
   return (
-    <Box>
+    // minWidth 0: in a row (the handed-in files, beside Delete) it may shrink, so a long name is cut instead of
+    // widening the dialog.
+    <Box sx={{ minWidth: 0, maxWidth: '100%' }}>
       <Button
         variant="outlined"
         size="small"
@@ -61,9 +64,7 @@ export default function AttachmentButton({ attachment }: { attachment: Attachmen
         aria-expanded={anchor ? 'true' : undefined}
         sx={{ maxWidth: '100%', justifyContent: 'flex-start' }}
       >
-        <Typography noWrap variant="body2">
-          {attachment.name}
-        </Typography>
+        <FileName name={attachment.name} />
       </Button>
       <Menu
         anchorEl={anchor}
