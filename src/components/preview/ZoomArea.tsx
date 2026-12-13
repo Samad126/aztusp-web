@@ -12,6 +12,8 @@ interface Props {
 
 const DOUBLE_TAP_MS = 300
 const TAP_SLOP = 12
+/** The most one wheel event may zoom, in pixels of delta: exp(0.2) ≈ 1.22x per mouse-wheel notch. */
+const MAX_WHEEL_DELTA = 20
 
 const distance = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
 const middle = (a: Touch, b: Touch) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 })
@@ -62,16 +64,20 @@ export default function ZoomArea({ zoom, onZoom, anchor, children }: Props) {
     if (!scroller || !inner || previous === zoom) return
     const view = scroller.getBoundingClientRect()
     const { left, top } = scrolled.current
-    // The content's top-left, in the scroll area's coordinates, doesn't move with the zoom.
+    // The content's top-left in the scroll area's coordinates. Its top doesn't move with the zoom; below 100% it is
+    // centred, so its left moves by the change in the centring gap.
     const content = inner.getBoundingClientRect()
-    const originX = content.left - view.left + scroller.scrollLeft
     const originY = content.top - view.top + scroller.scrollTop
+    const originX = content.left - view.left + scroller.scrollLeft
+    const outerWidth = outerRef.current?.clientWidth ?? 0
+    const gap = (z: number) => Math.max(0, (outerWidth - baseWidth * z) / 2)
+    const previousOriginX = originX - gap(zoom) + gap(previous)
     const x = (anchor?.x ?? view.left + view.width / 2) - view.left
     const y = (anchor?.y ?? view.top + view.height / 2) - view.top
     const ratio = zoom / previous
-    scroller.scrollTo({ left: originX + (left + x - originX) * ratio - x, top: originY + (top + y - originY) * ratio - y, behavior: 'instant' })
+    scroller.scrollTo({ left: originX + (left + x - previousOriginX) * ratio - x, top: originY + (top + y - originY) * ratio - y, behavior: 'instant' })
     scrolled.current = { left: scroller.scrollLeft, top: scroller.scrollTop }
-  }, [zoom, anchor])
+  }, [zoom, anchor, baseWidth])
 
   useEffect(() => {
     const outer = outerRef.current
@@ -152,7 +158,11 @@ export default function ZoomArea({ zoom, onZoom, anchor, children }: Props) {
       // Ctrl + wheel, and a trackpad pinch (which browsers report as Ctrl + wheel).
       if (!event.ctrlKey) return
       event.preventDefault()
-      request(zoomRef.current * Math.exp(-event.deltaY * 0.01), { x: event.clientX, y: event.clientY })
+      // A pinch sends many small deltas, but a mouse wheel sends ~100px (or a few lines) per notch, which would zoom
+      // ~2.7x at once. Bring both to pixels and cap each event, so one notch is a ~20% step.
+      const pixels = event.deltaY * (event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 800 : 1)
+      const delta = Math.max(-MAX_WHEEL_DELTA, Math.min(MAX_WHEEL_DELTA, pixels))
+      request(zoomRef.current * Math.exp(-delta * 0.01), { x: event.clientX, y: event.clientY })
     }
 
     // Safari's own pinch zoom of the page.
@@ -175,10 +185,12 @@ export default function ZoomArea({ zoom, onZoom, anchor, children }: Props) {
   }, [])
 
   return (
-    <Box ref={outerRef} sx={{ width: '100%' }}>
+    // Centres the content once it is zoomed out below the view's width; `safe` keeps it at the left edge (so all of it
+    // can be scrolled to) when it is wider. Auto margins don't work here: they see the unzoomed width, which fills the row.
+    <Box ref={outerRef} sx={{ width: '100%', display: 'flex', justifyContent: 'safe center' }}>
       <Box
         ref={innerRef}
-        style={{ width: baseWidth || '100%', zoom, willChange: 'transform' }}
+        style={{ width: baseWidth || '100%', flexShrink: 0, zoom, willChange: 'transform' }}
       >
         {children}
       </Box>
