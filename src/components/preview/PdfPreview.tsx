@@ -16,6 +16,9 @@ async function openPdf(data: ArrayBuffer): Promise<PDFDocumentLoadingTask> {
   return pdfjs.getDocument({ data })
 }
 
+// Canvas pixels per CSS pixel are capped, so zooming far into a long PDF doesn't use up the phone's memory.
+const MAX_PIXEL_RATIO = 4
+
 // Pages are read for OCR at about this width: enough detail for small print without making recognition slow.
 const OCR_WIDTH = 2000
 
@@ -34,6 +37,8 @@ interface PageProps {
   pdf: PDFDocumentProxy
   number: number
   width: number
+  /** The preview's zoom: pages near the view are drawn at that resolution so they stay sharp. */
+  zoom: number
   ocr: boolean
   onScanned: (number: number) => void
 }
@@ -42,12 +47,15 @@ interface PageProps {
  * One page: sized from the start so the scroll position is stable, drawn when it scrolls near the view. Its text is
  * laid over the drawing so it can be selected; a scanned page has none, and gets OCR text once OCR is turned on.
  */
-function PdfPage({ pdf, number, width, ocr, onScanned }: PageProps) {
+function PdfPage({ pdf, number, width, zoom, ocr, onScanned }: PageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState(1.414)
+  // `visible`: has come near the view (then it gets its text); `near`: is near it now (then it is redrawn on zoom).
   const [visible, setVisible] = useState(false)
+  const [near, setNear] = useState(false)
+  const drawn = useRef('')
   const [scanned, setScanned] = useState(false)
   const [ocrState, setOcrState] = useState<OcrState>('idle')
   const [ocrResult, setOcrResult] = useState<OcrResult | null>(null)
@@ -66,29 +74,61 @@ function PdfPage({ pdf, number, width, ocr, onScanned }: PageProps) {
   useEffect(() => {
     const box = boxRef.current
     if (!box) return
-    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setVisible(true), { rootMargin: '600px 0px' })
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setNear(entry.isIntersecting)
+        if (entry.isIntersecting) setVisible(true)
+      },
+      { rootMargin: '600px 0px' },
+    )
     observer.observe(box)
     return () => observer.disconnect()
   }, [])
 
+  // The drawing: redone when the width or zoom changes, for pages near the view only.
+  useEffect(() => {
+    if (!near || !width) return
+    const ratio = Math.min((window.devicePixelRatio || 1) * zoom, MAX_PIXEL_RATIO)
+    const key = `${width}@${ratio}`
+    if (drawn.current === key) return
+    let task: { cancel: () => void; promise: Promise<void> } | null = null
+    let cancelled = false
+    pdf.getPage(number).then((page) => {
+      const canvas = canvasRef.current
+      if (cancelled || !canvas) return
+      const viewport = page.getViewport({ scale: (width / page.getViewport({ scale: 1 }).width) * ratio })
+      // Drawn off-screen and swapped in, so the old drawing stays visible (just softer) until the sharp one is ready.
+      const next = document.createElement('canvas')
+      next.width = Math.floor(viewport.width)
+      next.height = Math.floor(viewport.height)
+      task = page.render({ canvas: next, viewport })
+      task.promise
+        .then(() => {
+          if (cancelled) return
+          canvas.width = next.width
+          canvas.height = next.height
+          canvas.getContext('2d')?.drawImage(next, 0, 0)
+          drawn.current = key
+        })
+        .catch(() => {
+          // Cancelled when the width or zoom changes or the dialog closes; the next render replaces it.
+        })
+    })
+    return () => {
+      cancelled = true
+      task?.cancel()
+    }
+  }, [pdf, number, width, zoom, near])
+
+  // The selectable text, in CSS pixels of the page: the zoom scales it along with everything else.
   useEffect(() => {
     if (!visible || !width) return
-    let task: { cancel: () => void; promise: Promise<void> } | null = null
     let textLayer: { cancel: () => void } | null = null
     let cancelled = false
     const textBox = textRef.current
     Promise.all([pdf.getPage(number), loadPdfjs()]).then(async ([page, pdfjs]) => {
-      const canvas = canvasRef.current
-      if (cancelled || !canvas || !textBox) return
+      if (cancelled || !textBox) return
       const cssScale = width / page.getViewport({ scale: 1 }).width
-      const viewport = page.getViewport({ scale: cssScale * Math.min(window.devicePixelRatio || 1, 2) })
-      canvas.width = Math.floor(viewport.width)
-      canvas.height = Math.floor(viewport.height)
-      task = page.render({ canvas, viewport })
-      task.promise.catch(() => {
-        // Cancelled when the width changes or the dialog closes; the next render replaces it.
-      })
-
       const content = await page.getTextContent()
       if (cancelled) return
       if (!content.items.some((item) => 'str' in item && item.str.trim())) {
@@ -107,7 +147,6 @@ function PdfPage({ pdf, number, width, ocr, onScanned }: PageProps) {
     })
     return () => {
       cancelled = true
-      task?.cancel()
       textLayer?.cancel()
     }
   }, [pdf, number, width, visible, onScanned])
@@ -147,7 +186,7 @@ function PdfPage({ pdf, number, width, ocr, onScanned }: PageProps) {
   )
 }
 
-export default function PdfPreview({ blob }: { blob: Blob }) {
+export default function PdfPreview({ blob, zoom = 1 }: { blob: Blob; zoom?: number }) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
@@ -197,7 +236,7 @@ export default function PdfPreview({ blob }: { blob: Blob }) {
           {scanned && <OcrBar message={t(ocr ? 'ocr.pdfRunning' : 'ocr.pdfScanned')} started={ocr} onStart={() => setOcr(true)} />}
           {Array.from({ length: pdf.numPages }, (_, index) => (
             <Stack key={index} spacing={0.5} sx={{ alignItems: 'center', width: '100%' }}>
-              <PdfPage pdf={pdf} number={index + 1} width={width} ocr={ocr} onScanned={markScanned} />
+              <PdfPage pdf={pdf} number={index + 1} width={width} zoom={zoom} ocr={ocr} onScanned={markScanned} />
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('preview.page', { n: index + 1, total: pdf.numPages })}
               </Typography>
