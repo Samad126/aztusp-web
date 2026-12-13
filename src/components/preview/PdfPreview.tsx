@@ -1,21 +1,56 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist'
+import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
+import type { OcrResult } from '../../lib/ocr.ts'
+import OcrBar, { OcrBadge, type OcrState } from './OcrBar.tsx'
+import OcrLayer from './OcrLayer.tsx'
+import { textLayerSx } from './textLayer.ts'
+
+const loadPdfjs = () => import('pdfjs-dist')
 
 // pdf.js draws every page itself, so PDFs show on phones too (Chrome on Android can't show one inside a page).
 async function openPdf(data: ArrayBuffer): Promise<PDFDocumentLoadingTask> {
-  const [pdfjs, worker] = await Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
+  const [pdfjs, worker] = await Promise.all([loadPdfjs(), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default
   return pdfjs.getDocument({ data })
 }
 
-/** One page: sized from the start so the scroll position is stable, drawn when it scrolls near the view. */
-function PdfPage({ pdf, number, width }: { pdf: PDFDocumentProxy; number: number; width: number }) {
+// Pages are read for OCR at about this width: enough detail for small print without making recognition slow.
+const OCR_WIDTH = 2000
+
+/** The page drawn large on a canvas of its own, for OCR. */
+async function pageImage(page: PDFPageProxy): Promise<HTMLCanvasElement> {
+  const base = page.getViewport({ scale: 1 })
+  const viewport = page.getViewport({ scale: Math.min(OCR_WIDTH / base.width, 4) })
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.floor(viewport.width)
+  canvas.height = Math.floor(viewport.height)
+  await page.render({ canvas, viewport }).promise
+  return canvas
+}
+
+interface PageProps {
+  pdf: PDFDocumentProxy
+  number: number
+  width: number
+  ocr: boolean
+  onScanned: (number: number) => void
+}
+
+/**
+ * One page: sized from the start so the scroll position is stable, drawn when it scrolls near the view. Its text is
+ * laid over the drawing so it can be selected; a scanned page has none, and gets OCR text once OCR is turned on.
+ */
+function PdfPage({ pdf, number, width, ocr, onScanned }: PageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const textRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const [ratio, setRatio] = useState(1.414)
   const [visible, setVisible] = useState(false)
+  const [scanned, setScanned] = useState(false)
+  const [ocrState, setOcrState] = useState<OcrState>('idle')
+  const [ocrResult, setOcrResult] = useState<OcrResult | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -39,28 +74,75 @@ function PdfPage({ pdf, number, width }: { pdf: PDFDocumentProxy; number: number
   useEffect(() => {
     if (!visible || !width) return
     let task: { cancel: () => void; promise: Promise<void> } | null = null
+    let textLayer: { cancel: () => void } | null = null
     let cancelled = false
-    pdf.getPage(number).then((page) => {
+    const textBox = textRef.current
+    Promise.all([pdf.getPage(number), loadPdfjs()]).then(async ([page, pdfjs]) => {
       const canvas = canvasRef.current
-      if (cancelled || !canvas) return
-      const scale = (width / page.getViewport({ scale: 1 }).width) * Math.min(window.devicePixelRatio || 1, 2)
-      const viewport = page.getViewport({ scale })
+      if (cancelled || !canvas || !textBox) return
+      const cssScale = width / page.getViewport({ scale: 1 }).width
+      const viewport = page.getViewport({ scale: cssScale * Math.min(window.devicePixelRatio || 1, 2) })
       canvas.width = Math.floor(viewport.width)
       canvas.height = Math.floor(viewport.height)
       task = page.render({ canvas, viewport })
       task.promise.catch(() => {
         // Cancelled when the width changes or the dialog closes; the next render replaces it.
       })
+
+      const content = await page.getTextContent()
+      if (cancelled) return
+      if (!content.items.some((item) => 'str' in item && item.str.trim())) {
+        setScanned(true)
+        onScanned(number)
+        return
+      }
+      textBox.replaceChildren()
+      textBox.style.setProperty('--scale-factor', String(cssScale))
+      textBox.style.setProperty('--total-scale-factor', String(cssScale))
+      const layer = new pdfjs.TextLayer({ textContentSource: content, container: textBox, viewport: page.getViewport({ scale: cssScale }) })
+      textLayer = layer
+      layer.render().catch(() => {
+        // Cancelled by a newer render.
+      })
     })
     return () => {
       cancelled = true
       task?.cancel()
+      textLayer?.cancel()
     }
-  }, [pdf, number, width, visible])
+  }, [pdf, number, width, visible, onScanned])
+
+  useEffect(() => {
+    if (!ocr || !scanned || !visible || ocrState !== 'idle') return
+    let cancelled = false
+    // Not set synchronously: the badge appears once the page image is being prepared.
+    pdf
+      .getPage(number)
+      .then((page) => {
+        if (!cancelled) setOcrState('running')
+        return pageImage(page)
+      })
+      .then(async (image) => {
+        const { recognize } = await import('../../lib/ocr.ts')
+        return recognize(image)
+      })
+      .then((result) => {
+        setOcrResult(result)
+        setOcrState(result.lines.length ? 'done' : 'empty')
+      })
+      .catch(() => setOcrState('failed'))
+    return () => {
+      // The recognition keeps going (tesseract can't stop one job), and its result is still kept for this page.
+      cancelled = true
+    }
+  }, [ocr, scanned, visible, ocrState, pdf, number])
 
   return (
-    <Box ref={boxRef} sx={{ width, aspectRatio: `1 / ${ratio}`, maxWidth: '100%', bgcolor: 'common.white', boxShadow: 2 }}>
+    <Box ref={boxRef} sx={{ position: 'relative', width, aspectRatio: `1 / ${ratio}`, maxWidth: '100%', bgcolor: 'common.white', boxShadow: 2 }}>
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />
+      <Box ref={textRef} sx={textLayerSx} />
+      {ocrResult && <OcrLayer result={ocrResult} />}
+      {ocr && scanned && <OcrBadge state={ocrState} />}
     </Box>
   )
 }
@@ -71,6 +153,9 @@ export default function PdfPreview({ blob }: { blob: Blob }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [failed, setFailed] = useState(false)
   const [width, setWidth] = useState(0)
+  const [scanned, setScanned] = useState(false)
+  const [ocr, setOcr] = useState(false)
+  const markScanned = useCallback(() => setScanned(true), [])
 
   useEffect(() => {
     let task: PDFDocumentLoadingTask | null = null
@@ -109,9 +194,10 @@ export default function PdfPreview({ blob }: { blob: Blob }) {
       )}
       {pdf && (
         <Stack spacing={2} sx={{ alignItems: 'center' }}>
+          {scanned && <OcrBar message={t(ocr ? 'ocr.pdfRunning' : 'ocr.pdfScanned')} started={ocr} onStart={() => setOcr(true)} />}
           {Array.from({ length: pdf.numPages }, (_, index) => (
             <Stack key={index} spacing={0.5} sx={{ alignItems: 'center', width: '100%' }}>
-              <PdfPage pdf={pdf} number={index + 1} width={width} />
+              <PdfPage pdf={pdf} number={index + 1} width={width} ocr={ocr} onScanned={markScanned} />
               <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                 {t('preview.page', { n: index + 1, total: pdf.numPages })}
               </Typography>

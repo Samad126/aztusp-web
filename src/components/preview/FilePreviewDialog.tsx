@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import {
   Alert,
   Box,
@@ -27,6 +27,7 @@ const PdfPreview = lazy(() => import('./PdfPreview.tsx'))
 const DocxPreview = lazy(() => import('./DocxPreview.tsx'))
 const SlidesPreview = lazy(() => import('./SlidesPreview.tsx'))
 const SheetPreview = lazy(() => import('./SheetPreview.tsx'))
+const ImagePreview = lazy(() => import('./ImagePreview.tsx'))
 
 // Past this a plain-text file is cut, so a huge log doesn't freeze the page.
 const MAX_TEXT = 1_000_000
@@ -73,12 +74,6 @@ function TextPreview({ blob }: { blob: Blob }) {
       </Box>
     </Stack>
   )
-}
-
-function ImagePreview({ blob }: { blob: Blob }) {
-  const url = useMemo(() => URL.createObjectURL(blob), [blob])
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
-  return <Box component="img" src={url} alt="" sx={{ display: 'block', maxWidth: '100%', mx: 'auto' }} />
 }
 
 /** Shows an attached file inside the app. It is fetched once and the same copy is saved by the download button. */
