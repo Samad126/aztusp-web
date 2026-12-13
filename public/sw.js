@@ -41,16 +41,34 @@ self.addEventListener('activate', (event) => {
 })
 
 // Pages: try the network so a new deploy shows at once, and fall back to the stored shell when offline.
+// A deploy replaces the web container, and for a second or two nothing answers: the proxy in front (and Cloudflare)
+// reply 502/503/504 or 520-527. That is not the page, so it gets one retry and then the stored shell, like being offline.
+const GATEWAY_ERROR = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527])
+const GATEWAY_RETRY_MS = 1500
+
+// no-cache: ask the server even when the browser's HTTP cache thinks its copy is fresh, or a deploy goes unseen.
+const fetchPage = (request) => fetch(request, { cache: 'no-cache' })
+
 async function networkFirst(request) {
+  let response
   try {
-    // no-cache: ask the server even when the browser's HTTP cache thinks its copy is fresh, or a deploy goes unseen.
-    const response = await fetch(request, { cache: 'no-cache' })
-    if (response.ok) refreshShell(response.clone()).catch(() => {})
-    return response
+    response = await fetchPage(request)
+    if (GATEWAY_ERROR.has(response.status)) {
+      await new Promise((resolve) => setTimeout(resolve, GATEWAY_RETRY_MS))
+      response = await fetchPage(request)
+    }
   } catch {
-    const cache = await caches.open(CACHE)
-    return (await cache.match(INDEX)) ?? Response.error()
+    response = null
   }
+  if (response?.ok) {
+    refreshShell(response.clone()).catch(() => {})
+    return response
+  }
+  if (response && !GATEWAY_ERROR.has(response.status)) return response
+  // Offline, or the server is between containers: open the app from the stored shell. Its own requests go to the API,
+  // which is a separate service, so it usually works as normal.
+  const cache = await caches.open(CACHE)
+  return (await cache.match(INDEX)) ?? response ?? Response.error()
 }
 
 // Built files are named by their content, so a stored copy never goes out of date.
