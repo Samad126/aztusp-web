@@ -24,8 +24,8 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 - Don't commit `dist/` or `tsconfig.tsbuildinfo`.
 
 ## Versioning
-- The app version is `"version"` in `package.json`. Every push that changes code bumps it in its own commit: patch for
-  fixes, minor for new features. The PreToolUse hook `.claude/hooks/require_version_bump.py` refuses a `git push`
+- The app version is `"version"` in `package.json`. Every push that changes code bumps it, in the same commit as the change (never a
+  separate bump commit): patch for fixes, minor for new features. The PreToolUse hook `.claude/hooks/require_version_bump.py` refuses a `git push`
   without it (docs/.claude-only pushes are exempt).
 
 ## Domain rules (AzTU)
