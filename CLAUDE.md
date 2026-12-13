@@ -23,6 +23,11 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 - Pure logic (grading, attendance maths) lives in `src/lib/`, not inside components.
 - Don't commit `dist/` or `tsconfig.tsbuildinfo`.
 
+## Versioning
+- The app version is `"version"` in `package.json`. Every push that changes code bumps it in its own commit: patch for
+  fixes, minor for new features. The PreToolUse hook `.claude/hooks/require_version_bump.py` refuses a `git push`
+  without it (docs/.claude-only pushes are exempt).
+
 ## Domain rules (AzTU)
 - Grading order: Quiz 1 -> Midterm -> Quiz 2 -> Individual work -> Final. Up to 50 points before the exam, 50 for the exam.
 - Letters: <51 F, 51-60 E, 61-70 D, 71-80 C, 81-90 B, 91-100 A.
