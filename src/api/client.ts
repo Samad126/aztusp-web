@@ -35,6 +35,34 @@ const REFRESH_LOCK = 'aztusp-refresh'
 
 let refreshing: Promise<void> | null = null
 
+// While the API is redeployed its container is replaced, and for a few seconds (up to ~15 when a slow request holds up
+// the old one) nothing answers: fetch fails (Cloudflare's 502 page has no CORS headers) or a gateway page comes back.
+// Requests that are safe to repeat wait it out with these pauses instead of failing at once.
+const DEPLOY_RETRY_DELAYS_MS = [1000, 2000, 3000, 4000, 5000]
+const GATEWAY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527])
+
+/** A proxy's or Cloudflare's error page, not an answer from the app (whose own 502/504 for portal failures are JSON). */
+function isGatewayPage(response: Response) {
+  return GATEWAY_STATUSES.has(response.status) && !(response.headers.get('Content-Type') ?? '').includes('json')
+}
+
+const offline = () => typeof navigator !== 'undefined' && navigator.onLine === false
+
+function pause(ms: number, signal?: AbortSignal | null) {
+  return new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'))
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer)
+        reject(new DOMException('Aborted', 'AbortError'))
+      },
+      { once: true },
+    )
+  })
+}
+
 /**
  * Gets a new access token with the refresh cookie. Requests that need one at the same time share a single call.
  * When it fails the sign-in is over: the session ends and the app returns to the sign-in page, which says so. Only a
@@ -58,25 +86,36 @@ async function lockedRefresh() {
 async function requestAccess(started: number) {
   // Signed out (or signed in again) while waiting: this refresh belongs to a session that is gone.
   if (session.generation !== started || !session.signedIn) return
-  let body: TokenResponse | null = null
-  try {
-    const response = await fetch(API_BASE + endpoints.refresh, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'X-Requested-With': 'aztusp' },
-    })
-    if (response.ok) body = (await response.json()) as TokenResponse
-  } catch {
-    // No answer (offline, or blocked, as by CORS): handled below like a refused one unless the browser is offline.
+  // Only an answer from the app decides the sign-in. No answer, or a gateway page (the API being redeployed, a proxy
+  // hiccup), is retried and then reported as a connection problem with the session kept: ending it there signed
+  // students out whenever the API was deployed.
+  for (let attemptNo = 0; ; attemptNo++) {
+    let response: Response | null = null
+    try {
+      response = await fetch(API_BASE + endpoints.refresh, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'X-Requested-With': 'aztusp' },
+      })
+    } catch {
+      // No answer: offline, the API restarting, or a gateway page the browser blocked for its missing CORS headers.
+    }
+    if (session.generation !== started) return
+    if (response && !isGatewayPage(response)) {
+      const body = response.ok ? ((await response.json().catch(() => null)) as TokenResponse | null) : null
+      if (session.generation !== started) return
+      if (body?.access_token && typeof body.expires_in === 'number') {
+        session.setAccess(body.access_token, body.expires_in)
+        return
+      }
+      // The app answered and refused (or answered nonsense): the sign-in is over.
+      session.expire()
+      throw new ApiError(401, i18n.t('error.sessionEnded'))
+    }
+    if (offline() || attemptNo >= DEPLOY_RETRY_DELAYS_MS.length) throw new ApiError(0, i18n.t('error.network'))
+    await pause(DEPLOY_RETRY_DELAYS_MS[attemptNo])
+    if (session.generation !== started || !session.signedIn) return
   }
-  if (session.generation !== started) return
-  if (body?.access_token && typeof body.expires_in === 'number') {
-    session.setAccess(body.access_token, body.expires_in)
-    return
-  }
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new ApiError(0, i18n.t('error.network'))
-  session.expire()
-  throw new ApiError(401, i18n.t('error.sessionEnded'))
 }
 
 async function errorMessage(response: Response) {
@@ -98,20 +137,30 @@ function isExpiredAccess(response: Response) {
 }
 
 async function attempt(path: string, init: RequestInit) {
-  const headers = new Headers(init.headers)
-  if (session.accessToken) headers.set('Authorization', `Bearer ${session.accessToken}`)
-  // Only the auth endpoints get the refresh cookie (it is scoped to them anyway); login and logout set and clear it.
-  const credentials: RequestCredentials = path.startsWith(AUTH_PREFIX) ? 'include' : 'same-origin'
-  try {
-    // A demo session gets its answers from the sample data, so no request leaves the browser.
-    return session.demo
-      ? demoResponse(init.method ?? 'GET', path)
-      : await fetch(API_BASE + path, { ...init, headers, credentials })
-  } catch (error) {
-    // An aborted request is not a failure: let the caller see it as an abort and stay quiet.
-    if (init.signal?.aborted) throw error
-    reportNetworkError(error, { method: init.method ?? 'GET', path, api: API_BASE })
-    throw new ApiError(0, i18n.t('error.network'))
+  const method = (init.method ?? 'GET').toUpperCase()
+  // A demo session gets its answers from the sample data, so no request leaves the browser.
+  if (session.demo) return demoResponse(method, path)
+  // Reads are safe to repeat; a hand-in, a login or a settings change may already have gone through, so they aren't.
+  const repeatable = method === 'GET' || method === 'HEAD'
+  for (let attemptNo = 0; ; attemptNo++) {
+    const headers = new Headers(init.headers)
+    // Set on every try: a refresh in another request may have replaced the token while this one waited.
+    if (session.accessToken) headers.set('Authorization', `Bearer ${session.accessToken}`)
+    // Only the auth endpoints get the refresh cookie (it is scoped to them anyway); login and logout set and clear it.
+    const credentials: RequestCredentials = path.startsWith(AUTH_PREFIX) ? 'include' : 'same-origin'
+    const canRetry = repeatable && attemptNo < DEPLOY_RETRY_DELAYS_MS.length && !offline()
+    try {
+      const response = await fetch(API_BASE + path, { ...init, headers, credentials })
+      if (!canRetry || !isGatewayPage(response)) return response
+    } catch (error) {
+      // An aborted request is not a failure: let the caller see it as an abort and stay quiet.
+      if (init.signal?.aborted) throw error
+      if (!canRetry) {
+        reportNetworkError(error, { method, path, api: API_BASE })
+        throw new ApiError(0, i18n.t('error.network'))
+      }
+    }
+    await pause(DEPLOY_RETRY_DELAYS_MS[attemptNo], init.signal)
   }
 }
 
