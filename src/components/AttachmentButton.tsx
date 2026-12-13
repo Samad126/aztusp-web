@@ -1,18 +1,32 @@
-import { useState } from 'react'
-import { Box, Button, CircularProgress, Typography } from '@mui/material'
+import { lazy, Suspense, useState } from 'react'
+import { Box, Button, CircularProgress, ListItemIcon, ListItemText, Menu, MenuItem, Typography } from '@mui/material'
 import AttachFileIcon from '@mui/icons-material/AttachFile'
 import DownloadIcon from '@mui/icons-material/Download'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import VisibilityIcon from '@mui/icons-material/VisibilityOutlined'
 import { useTranslation } from 'react-i18next'
 import { downloadFile } from '../api/client.ts'
 import type { Attachment } from '../api/types.ts'
+import { mayPreview } from '../lib/filePreview.ts'
 
-/** An attached file of a notice or material. Clicking it downloads through the API, since the file needs the sign-in token. */
+const FilePreviewDialog = lazy(() => import('./preview/FilePreviewDialog.tsx'))
+
+/**
+ * An attached file of a notice, material or task. It opens a menu below it to preview the file in the app or download
+ * it; both go through the API, since the file needs the sign-in token.
+ */
 export default function AttachmentButton({ attachment }: { attachment: Attachment }) {
   const { t } = useTranslation()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  // Mounted on first use and kept, so closing the preview plays its exit animation.
+  const [previewUsed, setPreviewUsed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const canPreview = mayPreview(attachment.name)
 
-  const handleClick = async () => {
+  const handleDownload = async () => {
+    setAnchor(null)
     setBusy(true)
     setError(null)
     try {
@@ -24,25 +38,60 @@ export default function AttachmentButton({ attachment }: { attachment: Attachmen
     }
   }
 
+  const handlePreview = () => {
+    setAnchor(null)
+    setError(null)
+    setPreviewUsed(true)
+    setPreviewing(true)
+  }
+
   return (
     <Box>
       <Button
         variant="outlined"
         size="small"
         disabled={busy || !attachment.download}
-        onClick={handleClick}
+        onClick={(event) => setAnchor(event.currentTarget)}
         startIcon={busy ? <CircularProgress size={16} /> : <AttachFileIcon />}
-        endIcon={<DownloadIcon />}
+        endIcon={<ExpandMoreIcon />}
+        aria-haspopup="menu"
+        aria-expanded={anchor ? 'true' : undefined}
         sx={{ maxWidth: '100%', justifyContent: 'flex-start' }}
       >
         <Typography noWrap variant="body2">
           {attachment.name}
         </Typography>
       </Button>
+      <Menu
+        anchorEl={anchor}
+        open={anchor !== null}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        slotProps={{ paper: { sx: { mt: 0.5, minWidth: 180 } } }}
+      >
+        <MenuItem onClick={handlePreview} disabled={!canPreview}>
+          <ListItemIcon>
+            <VisibilityIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary={t('preview.open')} secondary={canPreview ? undefined : t('preview.notAvailable')} />
+        </MenuItem>
+        <MenuItem onClick={handleDownload}>
+          <ListItemIcon>
+            <DownloadIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary={t('preview.download')} />
+        </MenuItem>
+      </Menu>
       {error && (
         <Typography variant="caption" color="error" sx={{ display: 'block', mt: 0.5 }}>
           {error}
         </Typography>
+      )}
+      {previewUsed && (
+        <Suspense fallback={null}>
+          <FilePreviewDialog attachment={attachment} open={previewing} onClose={() => setPreviewing(false)} />
+        </Suspense>
       )}
     </Box>
   )

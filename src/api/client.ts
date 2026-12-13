@@ -200,16 +200,32 @@ function fileNameFrom(header: string | null) {
   return /filename="?([^";]+)"?/i.exec(header)?.[1] ?? null
 }
 
-/** Downloads a protected file through the API and hands it to the browser as a save. */
-export async function downloadFile(path: string, fallbackName: string) {
-  const response = await send(path)
-  const blob = await response.blob()
+/** A protected file fetched through the API, with the name the server gave it. */
+export interface FetchedFile {
+  blob: Blob
+  name: string
+}
+
+export async function fetchFile(path: string, fallbackName: string, signal?: AbortSignal): Promise<FetchedFile> {
+  const response = await send(path, { signal })
+  return { blob: await response.blob(), name: fileNameFrom(response.headers.get('Content-Disposition')) ?? fallbackName }
+}
+
+/** Hands a file the app already holds to the browser as a save. */
+export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = fileNameFrom(response.headers.get('Content-Disposition')) ?? fallbackName
+  link.download = name
   document.body.appendChild(link)
   link.click()
   link.remove()
-  URL.revokeObjectURL(url)
+  // Revoked a moment later: some browsers start reading the URL only after click() returns.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Downloads a protected file through the API and hands it to the browser as a save. */
+export async function downloadFile(path: string, fallbackName: string) {
+  const file = await fetchFile(path, fallbackName)
+  saveBlob(file.blob, file.name)
 }
