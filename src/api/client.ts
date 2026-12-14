@@ -131,6 +131,15 @@ async function errorMessage(response: Response) {
   return message
 }
 
+/** What a 429 says: how long to wait when the API told us (`Retry-After`), and about wrong passwords on the sign-in page. */
+function tooManyRequests(response: Response, signingIn: boolean) {
+  const seconds = Math.ceil(Number(response.headers.get('Retry-After')))
+  const base = signingIn ? 'error.tooManyLogin' : 'error.tooMany'
+  if (!Number.isFinite(seconds) || seconds <= 0) return i18n.t(base)
+  const wait = seconds >= 60 ? i18n.t('time.minutes', { count: Math.ceil(seconds / 60) }) : i18n.t('time.seconds', { count: seconds })
+  return i18n.t(`${base}Wait`, { wait })
+}
+
 /** A 401 that a new access token fixes, as opposed to an expired portal session or a rejected password. */
 function isExpiredAccess(response: Response) {
   return response.status === 401 && (response.headers.get('WWW-Authenticate') ?? '').includes('invalid_token')
@@ -187,7 +196,10 @@ async function send(path: string, init: RequestInit = {}, { keepSession = false 
     }
     // Still refused after a refresh, or the portal session expired: the sign-in is over. A password check keeps it.
     if (live && (isExpiredAccess(response) || (response.status === 401 && !keepSession))) session.expire()
-    const shown = response.status === 502 || response.status === 504 ? i18n.t('error.portal') : message
+    const shown =
+      response.status === 502 || response.status === 504 ? i18n.t('error.portal')
+      : response.status === 429 ? tooManyRequests(response, path === endpoints.login)
+      : message
     throw new ApiError(response.status, shown)
   }
   return response
