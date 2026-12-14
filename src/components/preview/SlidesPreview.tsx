@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, Box, CircularProgress } from '@mui/material'
+import { Alert, Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { fixSymbolFonts } from '../../lib/symbolFonts.ts'
+import PreviewSpinner from './PreviewSpinner.tsx'
 
 /**
  * A PowerPoint deck drawn slide by slide with its real layout (backgrounds, shapes, positioned text, pictures, tables,
@@ -47,11 +48,7 @@ export default function SlidesPreview({ blob }: { blob: Blob }) {
 
   return (
     <>
-      {state === 'loading' && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress />
-        </Box>
-      )}
+      {state === 'loading' && <PreviewSpinner />}
       {state === 'failed' && <Alert severity="warning">{t('preview.failed')}</Alert>}
       <Box ref={ref} sx={{ width: '100%', color: '#000' }} />
     </>

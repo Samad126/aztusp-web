@@ -7,7 +7,7 @@ import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined
 import PhotoAvatar from '../components/PhotoAvatar.tsx'
 import StatCard from '../components/StatCard.tsx'
 import KeyValueGrid from '../components/KeyValueGrid.tsx'
-import { Async } from '../components/PageState.tsx'
+import Async from '../components/state/Async.tsx'
 import { endpoints } from '../api/endpoints.ts'
 import { useApi } from '../api/useApi.ts'
 import { usePhotoUrl } from '../api/photo.ts'

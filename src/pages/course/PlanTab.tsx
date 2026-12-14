@@ -1,6 +1,7 @@
 import { Link, Paper, Stack, Typography } from '@mui/material'
 import KeyValueGrid from '../../components/KeyValueGrid.tsx'
-import { Async, EmptyState } from '../../components/PageState.tsx'
+import Async from '../../components/state/Async.tsx'
+import EmptyState from '../../components/state/EmptyState.tsx'
 import RecordsTable from '../../components/table/RecordsTable.tsx'
 import { endpoints } from '../../api/endpoints.ts'
 import { useApi } from '../../api/useApi.ts'

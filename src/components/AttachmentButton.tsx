@@ -11,6 +11,7 @@ import type { Attachment } from '../api/types.ts'
 import { useBackClose } from '../lib/backClose.ts'
 import { mayPreview } from '../lib/filePreview.ts'
 import FileName from './FileName.tsx'
+import { errorMessage } from '../lib/errors.ts'
 
 const FilePreviewDialog = lazyWithReload(() => import('./preview/FilePreviewDialog.tsx'))
 
@@ -36,7 +37,7 @@ export default function AttachmentButton({ attachment }: { attachment: Attachmen
     try {
       await downloadFile(attachment.download, attachment.name)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('error.download'))
+      setError(errorMessage(caught, t('error.download')))
     } finally {
       setBusy(false)
     }

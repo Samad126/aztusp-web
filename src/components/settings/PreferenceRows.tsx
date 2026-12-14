@@ -10,6 +10,7 @@ import { useBackClose } from "../../lib/backClose.ts";
 import { readStartPage, writeStartPage } from "../../lib/startPage.ts";
 import { startPages } from "../../navigation.ts";
 import SettingRow from "./SettingRow.tsx";
+import { errorMessage } from '../../lib/errors.ts'
 
 /** The start page and "stay signed in" rows. The server keeps both, so they follow the student to every device. */
 export default function PreferenceRows() {
@@ -52,7 +53,7 @@ export default function PreferenceRows() {
       setSaved(previous);
       if (username && previous) writeStartPage(username, previous.start_page);
       setError(
-        caught instanceof Error ? caught.message : t("settings.saveFailed"),
+        errorMessage(caught, t("settings.saveFailed")),
       );
     }
   };

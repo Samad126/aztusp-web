@@ -5,6 +5,7 @@ import { apiDelete, apiPost } from '../../api/client.ts'
 import { endpoints } from '../../api/endpoints.ts'
 import type { TelegramLink } from '../../api/types.ts'
 import { isUrl } from '../../lib/format.ts'
+import { errorMessage } from '../../lib/errors.ts'
 
 export default function TelegramRow({ linked, onChanged }: { linked: boolean; onChanged: () => void }) {
   const { t } = useTranslation()
@@ -38,7 +39,7 @@ export default function TelegramRow({ linked, onChanged }: { linked: boolean; on
       setWaiting(true)
     } catch (caught) {
       tab?.close()
-      setError(caught instanceof Error ? caught.message : t('error.network'))
+      setError(errorMessage(caught, t('error.network')))
     } finally {
       setBusy(false)
     }
@@ -53,7 +54,7 @@ export default function TelegramRow({ linked, onChanged }: { linked: boolean; on
       setFallbackUrl(null)
       onChanged()
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('error.network'))
+      setError(errorMessage(caught, t('error.network')))
     } finally {
       setBusy(false)
     }

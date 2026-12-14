@@ -9,6 +9,7 @@ import { useAuth } from '../../auth/AuthContext.ts'
 import { initials } from '../../lib/format.ts'
 import PhotoAvatar from '../PhotoAvatar.tsx'
 import SettingsSection from './SettingsSection.tsx'
+import { errorMessage } from '../../lib/errors.ts'
 
 export default function ProfilePhoto() {
   const { t } = useTranslation()
@@ -30,7 +31,7 @@ export default function ProfilePhoto() {
       // The server checks the same limits, so its answer for a file that is too large or the wrong type is translated.
       if (caught instanceof ApiError && caught.status === 413) setError(t('photo.tooLarge'))
       else if (caught instanceof ApiError && caught.status === 415) setError(t('photo.wrongType'))
-      else setError(caught instanceof Error ? caught.message : t('error.network'))
+      else setError(errorMessage(caught, t('error.network')))
     } finally {
       setBusy(null)
     }

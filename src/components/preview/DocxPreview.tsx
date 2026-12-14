@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, Box, CircularProgress } from '@mui/material'
+import { Alert, Box } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { fixSymbolFonts } from '../../lib/symbolFonts.ts'
+import PreviewSpinner from './PreviewSpinner.tsx'
 
 /** A Word document drawn as pages by docx-preview, loaded only when one is opened. */
 export default function DocxPreview({ blob, onFit }: { blob: Blob; onFit?: (zoom: number) => void }) {
@@ -46,11 +47,7 @@ export default function DocxPreview({ blob, onFit }: { blob: Blob; onFit?: (zoom
 
   return (
     <>
-      {state === 'loading' && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress />
-        </Box>
-      )}
+      {state === 'loading' && <PreviewSpinner />}
       {state === 'failed' && <Alert severity="warning">{t('preview.failed')}</Alert>}
       {/* Pages keep their paper size; the preview opens zoomed out to fit them (see onFit). */}
       <Box

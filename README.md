@@ -38,7 +38,7 @@ bun install
 - `src/api/` - API client (`client.ts`: requests and errors), the saved sign-in (`session.ts`), endpoint paths, response types and the profile photo
 - `src/auth/` - sign-in state (`AuthProvider`): login, demo mode, logout and the return to sign-in when the session expires
 - `src/demo/` - sample data for demo mode (`student.ts`, `schedule.ts`, `notices.ts`, `courses.ts`), and `respond.ts`, which answers requests locally in place of the API
-- `src/components/` - shared pieces such as `PhotoAvatar`, `AccountMenu`, `MetricTile` and `ThemeToggle`. `table/` holds `DataTable` and `RecordsTable`, `timetable/` the schedule views, and `settings/` the cards on the Settings page (`PasswordChange`, `ProfilePhoto`, `Subscriptions`)
+- `src/components/` - shared pieces such as `PhotoAvatar`, `AccountMenu` and `ThemeToggle`. `table/` holds `DataTable` and `RecordsTable`, `timetable/` the schedule views, and `settings/` the cards on the Settings page (`ProfilePhoto`, `Subscriptions`)
 - `src/i18n/` - English and Azerbaijani messages in `locales/`, and the language list in `languages.ts`
 - `src/layouts/` - `DashboardLayout` (sidebar and top bar) and `AuthLayout`
 - `src/pages/` - one page per route; `course/` holds the course detail tabs and `attendance/` the columns of the attendance overview

@@ -3,7 +3,8 @@ import { Box, Stack } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { MessageKey } from '../../i18n/locales/en.ts'
 import type { OcrResult } from '../../lib/ocr.ts'
-import OcrBar, { type OcrState } from './OcrBar.tsx'
+import OcrBar from './OcrBar.tsx'
+import type { OcrState } from './ocrState.ts'
 import OcrLayer from './OcrLayer.tsx'
 
 const MESSAGES: Record<OcrState, MessageKey> = {
@@ -16,7 +17,7 @@ const MESSAGES: Record<OcrState, MessageKey> = {
 }
 
 /** A picture, often a photo or scan of a page: its text can be recognised and then selected. */
-export default function ImagePreview({ blob }: { blob: Blob }) {
+export default function ImagePreview({ blob, name = '' }: { blob: Blob; name?: string }) {
   const { t } = useTranslation()
   const url = useMemo(() => URL.createObjectURL(blob), [blob])
   const [ocrState, setOcrState] = useState<OcrState>('idle')
@@ -39,7 +40,7 @@ export default function ImagePreview({ blob }: { blob: Blob }) {
     <Stack spacing={2}>
       <OcrBar message={t(MESSAGES[ocrState])} started={ocrState === 'running' || ocrState === 'done'} onStart={start} />
       <Box sx={{ position: 'relative', alignSelf: 'center', maxWidth: '100%', lineHeight: 0 }}>
-        <Box component="img" src={url} alt="" sx={{ display: 'block', maxWidth: '100%' }} />
+        <Box component="img" src={url} alt={name} sx={{ display: 'block', maxWidth: '100%' }} />
         {result && <OcrLayer result={result} />}
       </Box>
     </Stack>

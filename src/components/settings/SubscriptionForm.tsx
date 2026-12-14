@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError, apiDelete, apiPut } from '../../api/client.ts'
 import { endpoints } from '../../api/endpoints.ts'
 import type { Subscription } from '../../api/types.ts'
+import { errorMessage } from '../../lib/errors.ts'
 
 export default function SubscriptionForm({
   current,
@@ -62,7 +63,7 @@ export default function SubscriptionForm({
       // A 401 on save: the sign-in has ended (token expired) or the site rejected the saved password. The session is
       // kept so the message can say what to do (see `send`).
       const rejected = action === 'save' && caught instanceof ApiError && caught.status === 401
-      setError(rejected ? t('subscriptions.relogin') : caught instanceof Error ? caught.message : t('error.network'))
+      setError(rejected ? t('subscriptions.relogin') : errorMessage(caught, t('error.network')))
     } finally {
       setBusy(null)
     }

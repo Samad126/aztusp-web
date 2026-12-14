@@ -4,8 +4,6 @@ import * as Sentry from '@sentry/react'
 
 const DSN: string | undefined = import.meta.env.VITE_SENTRY_DSN
 
-export const reportingEnabled = Boolean(DSN)
-
 // A reload or navigation cuts off the requests still in flight, and the browser reports them as "Failed to fetch",
 // the same as a real outage. Nothing is wrong then, so failures while the page is going away are not reported.
 let leaving = false

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Alert, Box, CircularProgress, Stack, Tab, Tabs } from '@mui/material'
+import { Alert, Stack, Tab, Tabs } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { Sheet } from '../../lib/officeFiles.ts'
 import CellTable from './CellTable.tsx'
+import PreviewSpinner from './PreviewSpinner.tsx'
 
 /** An Excel workbook's cell values, one tab per sheet. Formulas show their last saved result. */
 export default function SheetPreview({ blob }: { blob: Blob }) {
@@ -23,13 +24,7 @@ export default function SheetPreview({ blob }: { blob: Blob }) {
   }, [blob])
 
   if (failed) return <Alert severity="warning">{t('preview.failed')}</Alert>
-  if (!sheets) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-        <CircularProgress />
-      </Box>
-    )
-  }
+  if (!sheets) return <PreviewSpinner />
   const sheet = sheets[Math.min(tab, sheets.length - 1)]
   if (!sheet) return <Alert severity="info">{t('preview.empty')}</Alert>
 

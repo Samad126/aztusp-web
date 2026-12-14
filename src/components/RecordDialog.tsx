@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useBackClose } from '../lib/backClose.ts'
 import type { Attachment } from '../api/types.ts'
 import AttachmentButton from './AttachmentButton.tsx'
-import { ErrorState } from './PageState.tsx'
+import ErrorState from './state/ErrorState.tsx'
 
 /** What the dialog shows once its record has loaded. */
 export interface DialogRecord {

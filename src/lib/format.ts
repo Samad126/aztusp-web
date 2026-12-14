@@ -42,15 +42,6 @@ export function isSafeLink(value: string) {
 
 export type Tone = 'success' | 'info' | 'warning' | 'error' | 'default'
 
-export function gradeTone(grade: string): Tone {
-  const letter = grade.trim().toUpperCase().charAt(0)
-  if (letter === 'A' || letter === 'B') return 'success'
-  if (letter === 'C') return 'info'
-  if (letter === 'D' || letter === 'E') return 'warning'
-  if (letter === 'F') return 'error'
-  return 'default'
-}
-
 /** Colour for a percentage where higher is better. */
 export function percentTone(value: number | null): Tone {
   if (value === null) return 'default'

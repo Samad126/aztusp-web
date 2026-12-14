@@ -151,8 +151,23 @@ export default function DataTable<T>({
                   key={getRowKey(row, index)}
                   hover
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  // A clickable row is reachable and usable from the keyboard too. Keys pressed inside a link or button
+                  // of the row belong to that control.
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (event) => {
+                          if (event.target !== event.currentTarget) return
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            onRowClick(row)
+                          }
+                        }
+                      : undefined
+                  }
                   sx={(theme) => ({
                     cursor: onRowClick ? 'pointer' : 'default',
+                    '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: -2 },
                     '&:last-child td': { borderBottom: 0 },
                     '&:nth-of-type(even)': { bgcolor: alpha(theme.palette.text.primary, 0.02) },
                     ...(highlighted && {

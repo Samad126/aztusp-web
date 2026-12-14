@@ -7,6 +7,7 @@ import { useAuth } from '../auth/AuthContext.ts'
 import { session } from '../api/session.ts'
 import { DEMO_USERNAME } from '../demo/student.ts'
 import { useTranslation } from 'react-i18next'
+import { errorMessage } from '../lib/errors.ts'
 
 type Mode = 'live' | 'demo'
 
@@ -43,7 +44,7 @@ export default function LoginPage() {
       await login(username.trim(), password)
       navigate(returnTo, { replace: true })
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('error.signIn'))
+      setError(errorMessage(caught, t('error.signIn')))
       setSubmitting(false)
     }
   }

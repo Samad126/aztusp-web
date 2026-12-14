@@ -1,9 +1,6 @@
 import { Suspense, useEffect, useState } from 'react'
 import {
-  Alert,
-  Box,
   Button,
-  CircularProgress,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -24,8 +21,10 @@ import { useBackClose } from '../../lib/backClose.ts'
 import { fetchFile, isAbort, saveBlob, type FetchedFile } from '../../api/client.ts'
 import type { Attachment } from '../../api/types.ts'
 import { previewKind, withType } from '../../lib/filePreview.ts'
-import { ErrorState } from '../PageState.tsx'
+import ErrorState from '../state/ErrorState.tsx'
 import { clampZoom, MAX_ZOOM, MIN_ZOOM, type ZoomAnchor } from '../../lib/zoom.ts'
+import PreviewSpinner from './PreviewSpinner.tsx'
+import TextPreview from './TextPreview.tsx'
 import ZoomArea from './ZoomArea.tsx'
 
 // The viewers pull in pdf.js, docx-preview or JSZip, so each loads only when a file of its kind is opened.
@@ -34,53 +33,6 @@ const DocxPreview = lazyWithReload(() => import('./DocxPreview.tsx'))
 const SlidesPreview = lazyWithReload(() => import('./SlidesPreview.tsx'))
 const SheetPreview = lazyWithReload(() => import('./SheetPreview.tsx'))
 const ImagePreview = lazyWithReload(() => import('./ImagePreview.tsx'))
-
-// Past this a plain-text file is cut, so a huge log doesn't freeze the page.
-const MAX_TEXT = 1_000_000
-
-function Spinner() {
-  return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-      <CircularProgress />
-    </Box>
-  )
-}
-
-function TextPreview({ blob }: { blob: Blob }) {
-  const { t } = useTranslation()
-  const [text, setText] = useState<string | null>(null)
-  useEffect(() => {
-    let cancelled = false
-    blob
-      .slice(0, MAX_TEXT)
-      .arrayBuffer()
-      .then((buffer) => !cancelled && setText(new TextDecoder('utf-8').decode(buffer)))
-    return () => {
-      cancelled = true
-    }
-  }, [blob])
-  if (text === null) return <Spinner />
-  return (
-    <Stack spacing={1}>
-      {blob.size > MAX_TEXT && <Alert severity="info">{t('preview.textTruncated')}</Alert>}
-      <Box
-        component="pre"
-        sx={{
-          m: 0,
-          p: 2,
-          bgcolor: 'action.hover',
-          borderRadius: 1,
-          fontFamily: 'monospace',
-          fontSize: 13,
-          whiteSpace: 'pre-wrap',
-          wordBreak: 'break-word',
-        }}
-      >
-        {text || ' '}
-      </Box>
-    </Stack>
-  )
-}
 
 /** Shows an attached file inside the app. It is fetched once and the same copy is saved by the download button. */
 export default function FilePreviewDialog({ attachment, open, onClose }: { attachment: Attachment; open: boolean; onClose: () => void }) {
@@ -154,9 +106,9 @@ export default function FilePreviewDialog({ attachment, open, onClose }: { attac
       {/* Pinches are the preview's zoom, not the page's (ZoomArea); one-finger panning still scrolls. */}
       <DialogContent dividers sx={{ px: { xs: 1.5, sm: 3 }, minHeight: 240, touchAction: 'pan-x pan-y' }}>
         {error && <ErrorState error={error} onRetry={() => setAttempt((n) => n + 1)} />}
-        {!file && !error && <Spinner />}
+        {!file && !error && <PreviewSpinner />}
         {file && (
-          <Suspense fallback={<Spinner />}>
+          <Suspense fallback={<PreviewSpinner />}>
             {kind !== 'none' && (
               <ZoomArea zoom={view.zoom} anchor={view.anchor} onZoom={zoomTo}>
                 {kind === 'pdf' && <PdfPreview blob={file.blob} zoom={view.zoom} />}
@@ -164,7 +116,7 @@ export default function FilePreviewDialog({ attachment, open, onClose }: { attac
                 {kind === 'docx' && <DocxPreview blob={file.blob} onFit={(zoom) => zoomTo(zoom)} />}
                 {kind === 'pptx' && <SlidesPreview blob={file.blob} />}
                 {kind === 'xlsx' && <SheetPreview blob={file.blob} />}
-                {kind === 'image' && <ImagePreview blob={file.blob} />}
+                {kind === 'image' && <ImagePreview blob={file.blob} name={attachment.name} />}
                 {kind === 'text' && <TextPreview blob={file.blob} />}
               </ZoomArea>
             )}
