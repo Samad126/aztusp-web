@@ -7,7 +7,7 @@ import { ApiError } from '../../api/client.ts'
 import { PHOTO_MAX_BYTES, PHOTO_TYPES, deletePhoto, uploadPhoto, usePhotoUrl } from '../../api/photo.ts'
 import { useAuth } from '../../auth/AuthContext.ts'
 import { initials } from '../../lib/format.ts'
-import PhotoAvatar from '../../components/PhotoAvatar.tsx'
+import PhotoAvatar from '../../components/shell/PhotoAvatar.tsx'
 import SettingsSection from './SettingsSection.tsx'
 import { errorMessage } from '../../lib/errors.ts'
 

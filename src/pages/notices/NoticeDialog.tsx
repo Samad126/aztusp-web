@@ -2,7 +2,7 @@ import { endpoints } from '../../api/endpoints.ts'
 import { useApi } from '../../api/useApi.ts'
 import type { NoticeDetail } from '../../api/types.ts'
 import { useTranslation } from 'react-i18next'
-import RecordDialog from '../../components/RecordDialog.tsx'
+import RecordDialog from '../../components/record/RecordDialog.tsx'
 
 export default function NoticeDialog({ noticeId, onClose }: { noticeId: string | null; onClose: () => void }) {
   const { t } = useTranslation()

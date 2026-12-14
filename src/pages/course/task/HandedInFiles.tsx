@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete } from '../../../api/client.ts'
 import { endpoints } from '../../../api/endpoints.ts'
 import type { Attachment, TaskDetail } from '../../../api/types.ts'
-import AttachmentButton from '../../../components/AttachmentButton.tsx'
+import AttachmentButton from '../../../components/files/AttachmentButton.tsx'
 import { errorMessage } from '../../../lib/errors.ts'
 
 /** The files the student already handed in: each downloads, and while the task takes work each can be deleted. */

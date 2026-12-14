@@ -39,7 +39,7 @@ bun install
 - `src/api/` - API client (`client.ts`: requests and errors), the saved sign-in (`session.ts`), endpoint paths, response types and the profile photo
 - `src/auth/` - sign-in state (`AuthProvider`): login, demo mode, logout and the return to sign-in when the session expires
 - `src/demo/` - sample data for demo mode (`student.ts`, `schedule.ts`, `notices.ts`, `courses.ts`), and `respond.ts`, which answers requests locally in place of the API
-- `src/components/` - pieces shared by several pages, one component per file: `PhotoAvatar`, `AccountMenu`, `ThemeToggle`, `state/` (`Async`, `EmptyState`, ...), `table/` (`DataTable`, `RecordsTable`) and `preview/` (the file viewers)
+- `src/components/` - pieces shared by several pages, one component per file, grouped by role: `shell/` (the app frame: sidebar, account menu, page header, theme and language switches), `files/` (attachments and uploads), `record/` (the detail dialogs), `inputs/`, `state/` (`Async`, `EmptyState`, ...), `table/` (`DataTable`, `RecordsTable`) and `preview/` (the file viewers)
 - `src/i18n/` - English and Azerbaijani messages in `locales/`, and the language list in `languages.ts`
 - `src/layouts/` - `DashboardLayout` (sidebar and top bar) and `AuthLayout`
 - `src/pages/` - one page per route, with what only that page uses in a folder beside it: `course/` (the course tabs and `task/`), `schedule/` (`timetable/` views and controls), `settings/` (the Settings cards), `notices/`, `grades/` and `attendance/`

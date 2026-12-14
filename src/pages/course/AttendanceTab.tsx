@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Chip, Stack, Tooltip } from '@mui/material'
-import KeyValueGrid from '../../components/KeyValueGrid.tsx'
+import KeyValueGrid from '../../components/record/KeyValueGrid.tsx'
 import Async from '../../components/state/Async.tsx'
 import EmptyState from '../../components/state/EmptyState.tsx'
 import DataTable from '../../components/table/DataTable.tsx'

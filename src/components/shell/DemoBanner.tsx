@@ -1,6 +1,6 @@
 import { Alert, Button } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { useSignOut } from '../auth/useSignOut.ts'
+import { useSignOut } from '../../auth/useSignOut.ts'
 
 /** Shown above every page in demo mode, so the sample data is never mistaken for a real account. */
 export default function DemoBanner() {

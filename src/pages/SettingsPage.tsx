@@ -1,6 +1,6 @@
 import { Box, Button, CircularProgress, Divider, Paper, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
-import ThemeToggle from '../components/ThemeToggle.tsx'
+import ThemeToggle from '../components/shell/ThemeToggle.tsx'
 import PreferenceRows from './settings/PreferenceRows.tsx'
 import InstallAppRow from './settings/InstallAppRow.tsx'
 import ProfilePhoto from './settings/ProfilePhoto.tsx'

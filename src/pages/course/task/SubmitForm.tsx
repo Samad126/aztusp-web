@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { apiPostForm } from '../../../api/client.ts'
 import { endpoints } from '../../../api/endpoints.ts'
 import type { TaskDetail } from '../../../api/types.ts'
-import FileDropZone from '../../../components/FileDropZone.tsx'
-import FileName from '../../../components/FileName.tsx'
+import FileDropZone from '../../../components/files/FileDropZone.tsx'
+import FileName from '../../../components/files/FileName.tsx'
 import { errorMessage } from '../../../lib/errors.ts'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024

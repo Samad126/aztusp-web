@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import { Alert, Box, Dialog, DialogContent, DialogTitle, IconButton, Skeleton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { useTranslation } from 'react-i18next'
-import { useBackClose } from '../lib/backClose.ts'
-import type { Attachment } from '../api/types.ts'
-import AttachmentButton from './AttachmentButton.tsx'
-import ErrorState from './state/ErrorState.tsx'
+import { useBackClose } from '../../lib/backClose.ts'
+import type { Attachment } from '../../api/types.ts'
+import AttachmentButton from '../files/AttachmentButton.tsx'
+import ErrorState from '../state/ErrorState.tsx'
 
 /** What the dialog shows once its record has loaded. */
 export interface DialogRecord {

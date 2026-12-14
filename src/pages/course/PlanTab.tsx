@@ -1,5 +1,5 @@
 import { Link, Paper, Stack, Typography } from '@mui/material'
-import KeyValueGrid from '../../components/KeyValueGrid.tsx'
+import KeyValueGrid from '../../components/record/KeyValueGrid.tsx'
 import Async from '../../components/state/Async.tsx'
 import EmptyState from '../../components/state/EmptyState.tsx'
 import RecordsTable from '../../components/table/RecordsTable.tsx'

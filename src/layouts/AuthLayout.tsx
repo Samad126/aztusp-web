@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Box, Divider, Paper, Typography } from '@mui/material'
-import Logo from '../components/Logo.tsx'
-import ThemeToggle from '../components/ThemeToggle.tsx'
-import LanguageSwitcher from '../components/LanguageSwitcher.tsx'
+import Logo from '../components/shell/Logo.tsx'
+import ThemeToggle from '../components/shell/ThemeToggle.tsx'
+import LanguageSwitcher from '../components/shell/LanguageSwitcher.tsx'
 import { useTranslation } from 'react-i18next'
 
 export default function AuthLayout({

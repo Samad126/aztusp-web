@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Avatar, Box, ButtonBase, Dialog, IconButton, type SxProps, type Theme } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { useTranslation } from 'react-i18next'
-import { useBackClose } from '../lib/backClose.ts'
+import { useBackClose } from '../../lib/backClose.ts'
 
 interface Props {
   /** The profile photo's blob URL; without one the avatar shows `children` (the initials). */
