@@ -32,3 +32,10 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 - Grading order: Quiz 1 -> Midterm -> Quiz 2 -> Individual work -> Final. Up to 50 points before the exam, 50 for the exam.
 - Letters: <51 F, 51-60 E, 61-70 D, 71-80 C, 81-90 B, 91-100 A.
 - Scholarship: Əlaçı (all courses 91-100), Zərbəçi / həvəsləndirici (all 71-100, at least one 91+), Adi (all 51-100).
+
+## Self-hosted assets and security headers
+- Nothing loads from a CDN: Roboto comes from `@fontsource/roboto` (imported in `main.tsx`), and the text-recognition worker, engine and
+  language data are published under `/ocr/<tesseract.js version>/` by `build/ocrAssets.ts` (served by the dev server too).
+- `security-headers.conf` (copied into the nginx image) holds the security headers. Its CSP is still `Content-Security-Policy-Report-Only`;
+  rename it to `Content-Security-Policy` once a normal session shows no "[Report Only]" lines in the browser console.
+  A new place the app talks to or loads code from needs adding to that policy.

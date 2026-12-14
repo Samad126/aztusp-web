@@ -1,5 +1,5 @@
 // Text recognition for scanned PDF pages and pictures, done in the browser with tesseract.js: the file never leaves
-// the device. The engine and language data come from jsDelivr (pinned by the package) the first time OCR is used,
+// the device. The engine and language data are served from this site (build/ocrAssets.ts) the first time OCR is used,
 // and the browser keeps the language data, so later runs start quickly.
 import type { Worker } from 'tesseract.js'
 
@@ -28,7 +28,11 @@ let worker: Promise<Worker> | null = null
 
 function getWorker(): Promise<Worker> {
   worker ??= import('tesseract.js')
-    .then(({ createWorker, OEM }) => createWorker(LANGUAGES, OEM.LSTM_ONLY))
+    .then(({ createWorker, OEM }) => {
+      // Absolute addresses: the worker starts from a blob, where a path alone would not resolve.
+      const base = location.origin + __OCR_BASE__
+      return createWorker(LANGUAGES, OEM.LSTM_ONLY, { workerPath: `${base}/worker.min.js`, corePath: `${base}/core`, langPath: `${base}/lang` })
+    })
     .catch((error: unknown) => {
       // Let a later click try again (e.g. after the connection is back).
       worker = null

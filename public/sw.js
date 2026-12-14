@@ -3,7 +3,6 @@
 
 const CACHE = 'aztusp-shell'
 const INDEX = '/index.html'
-const FONT_ORIGINS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com']
 
 // Vite names built files with a content hash, so a changed file gets a new path listed in index.html.
 function assetPaths(html) {
@@ -82,7 +81,7 @@ async function cacheFirst(request) {
   return response
 }
 
-// Icons, the manifest and the fonts: answer from the store at once and refresh it in the background.
+// Icons and the manifest: answer from the store at once and refresh it in the background.
 async function staleWhileRevalidate(request) {
   const cache = await caches.open(CACHE)
   const cached = await cache.match(request)
@@ -106,12 +105,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin === self.location.origin) {
     // The API is on its own origin, but keep same-origin /api requests out of the store as well.
     if (url.pathname.startsWith('/api/')) return
+    // The text-recognition files are large and never change under their path (it carries the version): the browser's
+    // own cache keeps them, a second copy here would only add downloads.
+    if (url.pathname.startsWith('/ocr/')) return
 
     if (request.mode === 'navigate') event.respondWith(networkFirst(request))
     else if (url.pathname.startsWith('/assets/')) event.respondWith(cacheFirst(request))
     else event.respondWith(staleWhileRevalidate(request))
-  } else if (FONT_ORIGINS.includes(url.origin)) {
-    event.respondWith(staleWhileRevalidate(request))
   }
   // Everything else, the API and profile photos included, goes straight to the network.
 })

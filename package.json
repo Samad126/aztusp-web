@@ -1,7 +1,7 @@
 {
   "name": "userhelper",
   "private": true,
-  "version": "0.26.1",
+  "version": "0.26.2",
   "description": "React + MUI dashboard for AzTU students: courses, grades, attendance, timetable and notices from their university account.",
   "license": "MIT",
   "homepage": "https://aztu.alakbaroff.com",
@@ -21,9 +21,13 @@
     "@aiden0z/pptx-renderer": "1.4.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@fontsource/roboto": "5.3.1",
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
     "@sentry/react": "^11.21.0",
+    "@tesseract.js-data/aze": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/rus": "1.0.0",
     "docx-preview": "0.4.1",
     "i18next": "^26.4.2",
     "i18next-browser-languagedetector": "^8.2.1",
@@ -37,6 +41,7 @@
     "tesseract.js": "7.0.0"
   },
   "devDependencies": {
+    "@types/node": "24",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
