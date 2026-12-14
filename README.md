@@ -66,7 +66,7 @@ Required Actions secrets: `SSH_HOST`, `SSH_USER`, `SSH_PASSWORD`.
 
 ## Versioning
 
-The version is in `package.json`, and the sidebar footer shows it. The current version is 0.20.2. Bump it with each release: minor for a new feature, patch for a fix or a copy change.
+The version is in `package.json`, and the sidebar footer shows it. The current version is 1.0.0. The app follows semantic versioning: major for a change that removes or reworks something students rely on, minor for a new feature, patch for a fix, a copy change or a tidy-up. Bump it in the commit that makes the change.
 
 ## License
 
