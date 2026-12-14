@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { Box, CircularProgress } from '@mui/material'
-import { fetchCached } from '../../shared/api/useApi.ts'
-import { endpoints } from '../../shared/api/endpoints.ts'
-import type { Preferences, StartPage } from '../../shared/api/types.ts'
-import { useAuth } from '../../shared/auth/AuthContext.ts'
-import { readStartPage, writeStartPage } from '../../shared/lib/startPage.ts'
-import { startPages } from '../../shared/navigation.ts'
+import { fetchCached } from '@shared/api/useApi.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import type { Preferences, StartPage } from '@shared/api/types.ts'
+import { useAuth } from '@shared/auth/AuthContext.ts'
+import { readStartPage, writeStartPage } from '@shared/lib/startPage.ts'
+import { startPages } from '@shared/navigation.ts'
 import HomePage from './HomePage.tsx'
 
 // The redirect happens once per sign-in of a page load, so the Home link in the sidebar still goes to Home.

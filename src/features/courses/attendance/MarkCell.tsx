@@ -1,7 +1,7 @@
 import { Box, Tooltip } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 import { useTranslation } from 'react-i18next'
-import type { AttendanceMark } from '../../../shared/api/types.ts'
+import type { AttendanceMark } from '@shared/api/types.ts'
 
 const markColor = {
   present: 'success',

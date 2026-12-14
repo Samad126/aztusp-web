@@ -1,8 +1,8 @@
-import { endpoints } from '../../shared/api/endpoints.ts'
-import { useApi } from '../../shared/api/useApi.ts'
-import type { MaterialDetail } from '../../shared/api/types.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import { useApi } from '@shared/api/useApi.ts'
+import type { MaterialDetail } from '@shared/api/types.ts'
 import { useTranslation } from 'react-i18next'
-import RecordDialog from '../../shared/components/record/RecordDialog.tsx'
+import RecordDialog from '@shared/components/record/RecordDialog.tsx'
 
 /** A course material (Didaktik materiallar) opened from its course's list. */
 export default function MaterialDialog({ materialId, onClose }: { materialId: string | null; onClose: () => void }) {

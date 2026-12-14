@@ -8,7 +8,7 @@ import type {
   CourseScores,
   LecturePlan,
   TaskDetail,
-} from '../api/types.ts'
+} from '@shared/api/types.ts'
 import { DEMO_STUDENT_ID } from './student.ts'
 
 const SEMESTER = '2026-2027/1'

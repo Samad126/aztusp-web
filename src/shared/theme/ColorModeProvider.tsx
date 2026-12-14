@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ThemeProvider } from '@mui/material/styles'
-import { readStorage, writeStorage } from '../lib/storage.ts'
+import { readStorage, writeStorage } from '@shared/lib/storage.ts'
 import { ColorModeContext, type ColorMode } from './ColorModeContext.ts'
 import { createAppTheme } from './createAppTheme.ts'
 

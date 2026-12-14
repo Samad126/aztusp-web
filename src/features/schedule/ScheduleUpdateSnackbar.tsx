@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert, Button, Snackbar } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { SchedulePage as ScheduleData } from '../../shared/api/types.ts'
+import type { SchedulePage as ScheduleData } from '@shared/api/types.ts'
 
 /** Tells the student a changed timetable is ready. It closes on its own or when dismissed; the alert above the timetable stays. */
 export default function ScheduleUpdateSnackbar({ update, onApply }: { update: ScheduleData | undefined; onApply: () => void }) {

@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Alert, Button, Stack, Typography } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import { useTranslation } from 'react-i18next'
-import { apiDelete } from '../../../shared/api/client.ts'
-import { endpoints } from '../../../shared/api/endpoints.ts'
-import type { Attachment, TaskDetail } from '../../../shared/api/types.ts'
-import AttachmentButton from '../../../shared/components/files/AttachmentButton.tsx'
-import { errorMessage } from '../../../shared/lib/errors.ts'
+import { apiDelete } from '@shared/api/client.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import type { Attachment, TaskDetail } from '@shared/api/types.ts'
+import AttachmentButton from '@shared/components/files/AttachmentButton.tsx'
+import { errorMessage } from '@shared/lib/errors.ts'
 
 /** The files the student already handed in: each downloads, and while the task takes work each can be deleted. */
 export default function HandedInFiles({

@@ -1,12 +1,12 @@
 import { Alert, Box, LinearProgress, Paper, Stack, Typography } from '@mui/material'
-import Async from '../../shared/components/state/Async.tsx'
+import Async from '@shared/components/state/Async.tsx'
 import RecordsTable from './RecordsTable.tsx'
-import { endpoints } from '../../shared/api/endpoints.ts'
-import { useApi } from '../../shared/api/useApi.ts'
-import type { CourseScores } from '../../shared/api/types.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import { useApi } from '@shared/api/useApi.ts'
+import type { CourseScores } from '@shared/api/types.ts'
 import { useTranslation } from 'react-i18next'
-import { toNumber } from '../../shared/lib/format.ts'
-import { SEMESTER_MAX } from '../../shared/lib/grades.ts'
+import { toNumber } from '@shared/lib/format.ts'
+import { SEMESTER_MAX } from '@shared/lib/grades.ts'
 
 // Attendance gives no points any more, so a `Davamiyyət` column is never a score (older API versions still send it).
 const isAttendance = (label: string) => /davamiyy/i.test(label)

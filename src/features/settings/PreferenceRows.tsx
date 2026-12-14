@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { Alert, Box, Divider, MenuItem, Select, Switch } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { apiPut } from "../../shared/api/client.ts";
-import { endpoints } from "../../shared/api/endpoints.ts";
-import type { Preferences, StartPage } from "../../shared/api/types.ts";
-import { fetchCached } from "../../shared/api/useApi.ts";
-import { useAuth } from "../../shared/auth/AuthContext.ts";
-import { useBackClose } from "../../shared/lib/backClose.ts";
-import { readStartPage, writeStartPage } from "../../shared/lib/startPage.ts";
-import { startPages } from "../../shared/navigation.ts";
+import { apiPut } from "@shared/api/client.ts";
+import { endpoints } from "@shared/api/endpoints.ts";
+import type { Preferences, StartPage } from "@shared/api/types.ts";
+import { fetchCached } from "@shared/api/useApi.ts";
+import { useAuth } from "@shared/auth/AuthContext.ts";
+import { useBackClose } from "@shared/lib/backClose.ts";
+import { readStartPage, writeStartPage } from "@shared/lib/startPage.ts";
+import { startPages } from "@shared/navigation.ts";
 import SettingRow from "./SettingRow.tsx";
-import { errorMessage } from '../../shared/lib/errors.ts'
+import { errorMessage } from '@shared/lib/errors.ts'
 
 /** The start page and "stay signed in" rows. The server keeps both, so they follow the student to every device. */
 export default function PreferenceRows() {

@@ -1,4 +1,4 @@
-import { readStorage, writeStorage } from '../lib/storage.ts'
+import { readStorage, writeStorage } from '@shared/lib/storage.ts'
 
 const USER_KEY = 'userhelper-username'
 const DEMO_KEY = 'userhelper-demo'

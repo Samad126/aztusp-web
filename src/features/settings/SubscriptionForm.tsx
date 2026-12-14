@@ -14,10 +14,10 @@ import {
   Typography,
 } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { ApiError, apiDelete, apiPut } from '../../shared/api/client.ts'
-import { endpoints } from '../../shared/api/endpoints.ts'
-import type { Subscription } from '../../shared/api/types.ts'
-import { errorMessage } from '../../shared/lib/errors.ts'
+import { ApiError, apiDelete, apiPut } from '@shared/api/client.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import type { Subscription } from '@shared/api/types.ts'
+import { errorMessage } from '@shared/lib/errors.ts'
 
 export default function SubscriptionForm({
   current,

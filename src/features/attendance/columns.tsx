@@ -1,8 +1,8 @@
 import { Chip, Typography } from '@mui/material'
 import type { TFunction } from 'i18next'
-import type { Column } from '../../shared/components/table/tableRows.ts'
-import { absenceLimit, countMarks, type AbsenceStatus } from '../../shared/lib/attendance.ts'
-import { toNumber } from '../../shared/lib/format.ts'
+import type { Column } from '@shared/components/table/tableRows.ts'
+import { absenceLimit, countMarks, type AbsenceStatus } from '@shared/lib/attendance.ts'
+import { toNumber } from '@shared/lib/format.ts'
 import StatusCell from './StatusCell.tsx'
 import { absencesOf, mineOf, statusOf, type Row } from './rows.ts'
 

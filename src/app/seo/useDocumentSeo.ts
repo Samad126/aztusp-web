@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { findNavItem } from '../../shared/navigation.ts'
+import { findNavItem } from '@shared/navigation.ts'
 
 const SITE = 'AZTU'
 const PUBLIC_PATHS = ['/', '/login']

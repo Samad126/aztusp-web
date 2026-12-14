@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import Async from '../../shared/components/state/Async.tsx'
-import EmptyState from '../../shared/components/state/EmptyState.tsx'
+import Async from '@shared/components/state/Async.tsx'
+import EmptyState from '@shared/components/state/EmptyState.tsx'
 import MaterialDialog from './MaterialDialog.tsx'
 import TaskDialog from './task/TaskDialog.tsx'
 import RecordsTable from './RecordsTable.tsx'
-import { endpoints } from '../../shared/api/endpoints.ts'
-import { useApi } from '../../shared/api/useApi.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import { useApi } from '@shared/api/useApi.ts'
 import { useTranslation } from 'react-i18next'
-import type { CourseItems, CourseTab } from '../../shared/api/types.ts'
+import type { CourseItems, CourseTab } from '@shared/api/types.ts'
 
 export default function ItemsTab({ courseId, tab, emptyTitle }: { courseId: string; tab: CourseTab; emptyTitle: string }) {
   const { t } = useTranslation()

@@ -1,6 +1,6 @@
 import { Box, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { weekdayLabel } from '../../../shared/i18n/index.ts'
+import { weekdayLabel } from '@shared/i18n/index.ts'
 import type { ScheduleGrid, ScheduleItem } from '../lib/timetable/model.ts'
 import { filterGridWeek, type Week } from '../lib/timetable/week.ts'
 import DayTabs from './DayTabs.tsx'

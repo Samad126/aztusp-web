@@ -6,8 +6,8 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import AnnouncementOutlinedIcon from '@mui/icons-material/AnnouncementOutlined'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 
-import type { MessageKey } from './i18n/locales/en.ts'
-import type { StartPage } from './api/types.ts'
+import type { MessageKey } from '@shared/i18n/locales/en.ts'
+import type { StartPage } from '@shared/api/types.ts'
 
 export const navItems: { labelKey: MessageKey; path: string; icon: typeof DashboardOutlinedIcon }[] = [
   { labelKey: 'nav.home', path: '/', icon: DashboardOutlinedIcon },

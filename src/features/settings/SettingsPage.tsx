@@ -1,15 +1,15 @@
 import { Box, Button, CircularProgress, Divider, Paper, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import LogoutIcon from '@mui/icons-material/Logout'
-import ThemeToggle from '../../shared/components/shell/ThemeToggle.tsx'
+import ThemeToggle from '@shared/components/shell/ThemeToggle.tsx'
 import PreferenceRows from './PreferenceRows.tsx'
 import InstallAppRow from './InstallAppRow.tsx'
 import ProfilePhoto from './ProfilePhoto.tsx'
 import SettingRow from './SettingRow.tsx'
 import Subscriptions from './Subscriptions.tsx'
-import { useAuth } from '../../shared/auth/AuthContext.ts'
-import { useSignOut } from '../../shared/auth/useSignOut.ts'
+import { useAuth } from '@shared/auth/AuthContext.ts'
+import { useSignOut } from '@shared/auth/useSignOut.ts'
 import { useTranslation } from 'react-i18next'
-import { languages } from '../../shared/i18n/languages.ts'
+import { languages } from '@shared/i18n/languages.ts'
 
 export default function SettingsPage() {
   const { username } = useAuth()

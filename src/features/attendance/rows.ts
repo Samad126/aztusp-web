@@ -1,5 +1,5 @@
-import type { AttendanceStudent, Course, CourseAttendance } from '../../shared/api/types.ts'
-import { absenceLimit, absenceStatus, countHeld, countMarks, findMyRow, type AbsenceStatus } from '../../shared/lib/attendance.ts'
+import type { AttendanceStudent, Course, CourseAttendance } from '@shared/api/types.ts'
+import { absenceLimit, absenceStatus, countHeld, countMarks, findMyRow, type AbsenceStatus } from '@shared/lib/attendance.ts'
 
 /** One course on the attendance page: its attendance once it has loaded, or the reason it could not load. */
 export interface Row {

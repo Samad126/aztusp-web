@@ -1,4 +1,4 @@
-import type { StudentInfo } from '../api/types.ts'
+import type { StudentInfo } from '@shared/api/types.ts'
 
 /** The student's full name as the portal lists it: last name, first name, father's name. */
 export function studentName(info: Pick<StudentInfo, 'last_name' | 'first_name' | 'father_name'>) {

@@ -16,6 +16,8 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
   `i18n/locales/{en,az}.ts` (every user-visible string; both files must have the same keys), `lib/` (pure helpers: `format.ts`, `grades.ts`, `attendance.ts`),
   `theme/`, `pwa/`, `navigation.ts`.
 - `src/app/` – wires the app together (`layouts/DashboardLayout`, `seo/`); `src/App.tsx` (routes) and `src/main.tsx` are the entry.
+- Imports: leaving a folder uses an alias (`@shared/...`, `@features/...`, `@app/...`; set in `tsconfig.json` and `vite.config.ts`), staying inside one
+  feature or one `shared/<part>` folder uses a relative path (`./Foo.tsx`). `bun run lint` fails on a relative path that leaves its folder.
 - Inside `shared/`, `api`, `lib`, `i18n`, `theme` and `demo` are below the UI and import no components, previews, auth or pwa code.
   `bun run lint` checks all of this from the real import paths (`scripts/checkStructure.ts`).
 

@@ -1,6 +1,6 @@
 import { Chip } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { AbsenceStatus } from '../../lib/attendance.ts'
+import type { AbsenceStatus } from '@shared/lib/attendance.ts'
 
 const TONE = { allGood: 'success', inLimit: 'warning', fail: 'error' } as const
 const LABEL = { allGood: 'absence.allGood', inLimit: 'absence.inLimit', fail: 'absence.fail' } as const

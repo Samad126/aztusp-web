@@ -1,7 +1,7 @@
 import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
-import { humanize } from '../lib/format.ts'
+import { humanize } from '@shared/lib/format.ts'
 import { languages } from './languages.ts'
 import { az } from './locales/az.ts'
 import { en, type MessageKey } from './locales/en.ts'

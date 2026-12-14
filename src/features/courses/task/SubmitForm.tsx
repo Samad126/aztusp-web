@@ -2,12 +2,12 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import { useTranslation } from 'react-i18next'
-import { apiPostForm } from '../../../shared/api/client.ts'
-import { endpoints } from '../../../shared/api/endpoints.ts'
-import type { TaskDetail } from '../../../shared/api/types.ts'
+import { apiPostForm } from '@shared/api/client.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import type { TaskDetail } from '@shared/api/types.ts'
 import FileDropZone from './FileDropZone.tsx'
-import FileName from '../../../shared/components/files/FileName.tsx'
-import { errorMessage } from '../../../shared/lib/errors.ts'
+import FileName from '@shared/components/files/FileName.tsx'
+import { errorMessage } from '@shared/lib/errors.ts'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 

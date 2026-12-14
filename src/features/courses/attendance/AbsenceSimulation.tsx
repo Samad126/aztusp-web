@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import AbsenceInput from '../../../shared/components/inputs/AbsenceInput.tsx'
-import { parseLessons } from '../../../shared/lib/attendance.ts'
+import AbsenceInput from '@shared/components/inputs/AbsenceInput.tsx'
+import { parseLessons } from '@shared/lib/attendance.ts'
 
 /** The lessons-to-miss input for one course. The journal's summary shows what the typed lessons do. Nothing is saved or sent. */
 export default function AbsenceSimulation({

@@ -1,4 +1,4 @@
-import type { AttendanceStudent, CourseAttendance } from '../api/types.ts'
+import type { AttendanceStudent, CourseAttendance } from '@shared/api/types.ts'
 import { toNumber } from './format.ts'
 
 export function findMyRow(attendance: CourseAttendance, studentId: string | undefined): AttendanceStudent | undefined {

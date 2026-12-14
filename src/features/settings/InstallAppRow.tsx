@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Typography } from '@mui/material'
 import DownloadIcon from '@mui/icons-material/Download'
 import { useTranslation } from 'react-i18next'
-import { useBackClose } from '../../shared/lib/backClose.ts'
-import { promptInstall, useInstallState } from '../../shared/pwa/installPrompt.ts'
+import { useBackClose } from '@shared/lib/backClose.ts'
+import { promptInstall, useInstallState } from '@shared/pwa/installPrompt.ts'
 import SettingRow from './SettingRow.tsx'
 
 /** The install button on the settings page. It shows nothing where the app is already installed or can't be installed. */

@@ -1,4 +1,4 @@
-import { markPageLeaving } from '../lib/errorReporting.ts'
+import { markPageLeaving } from '@shared/lib/errorReporting.ts'
 
 // The built page loads one entry script whose name carries a hash of the build, so a new name means a new deploy.
 const ENTRY_SCRIPT = /<script[^>]+type="module"[^>]+src="(\/assets\/[^"]+\.js)"/

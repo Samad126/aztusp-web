@@ -1,4 +1,4 @@
-import type { CourseGrades } from '../api/types.ts'
+import type { CourseGrades } from '@shared/api/types.ts'
 import { toNumber } from './format.ts'
 
 /** AzTU letter scale: the lowest total that earns each letter, best first. Below 51 is F. */

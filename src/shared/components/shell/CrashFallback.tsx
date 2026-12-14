@@ -1,6 +1,6 @@
 import { Alert, Box, Button } from '@mui/material'
 import RefreshIcon from '@mui/icons-material/Refresh'
-import i18n from '../../i18n/index.ts'
+import i18n from '@shared/i18n/index.ts'
 
 /** Shown when rendering crashes. It sits outside the app's providers, so it uses i18n directly. */
 export default function CrashFallback() {

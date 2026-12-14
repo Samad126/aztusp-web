@@ -2,8 +2,8 @@ import { MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mu
 import ViewModuleOutlinedIcon from '@mui/icons-material/ViewModuleOutlined'
 import ViewListOutlinedIcon from '@mui/icons-material/ViewListOutlined'
 import { useTranslation } from 'react-i18next'
-import type { ScheduleView } from '../../shared/api/types.ts'
-import { weekLabel } from '../../shared/i18n/index.ts'
+import type { ScheduleView } from '@shared/api/types.ts'
+import { weekLabel } from '@shared/i18n/index.ts'
 import { currentWeek, type WeekFilter } from './lib/timetable/week.ts'
 
 /** The week filter and the grid/list switch above the timetable. */

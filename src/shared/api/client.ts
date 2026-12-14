@@ -1,10 +1,10 @@
 // In dev, requests go through the Vite proxy (same origin); in production they hit the API host directly.
-import i18n from '../i18n/index.ts'
-import { demoResponse } from '../demo/respond.ts'
+import i18n from '@shared/i18n/index.ts'
+import { demoResponse } from '@shared/demo/respond.ts'
 import { session } from './session.ts'
 import { endpoints } from './endpoints.ts'
 import type { TokenResponse } from './types.ts'
-import { reportNetworkError, reportServerError } from '../lib/errorReporting.ts'
+import { reportNetworkError, reportServerError } from '@shared/lib/errorReporting.ts'
 
 export const API_BASE: string =
   import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '' : 'https://aztuapi.alakbaroff.com')

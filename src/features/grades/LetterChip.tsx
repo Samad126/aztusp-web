@@ -1,5 +1,5 @@
 import { Chip } from '@mui/material'
-import type { Letter } from '../../shared/lib/grades.ts'
+import type { Letter } from '@shared/lib/grades.ts'
 
 const TONE = { A: 'success', B: 'success', C: 'info', D: 'warning', E: 'warning', F: 'error' } as const
 

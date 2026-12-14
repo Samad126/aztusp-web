@@ -1,5 +1,5 @@
 // Checks who imports whom under src/, from the real import paths (so a folder that merely shares a name cannot confuse it).
-// Run by `bun run lint`. The layout is:
+// Run by `bun run lint`. Imports that leave a folder use the aliases @app/, @features/ and @shared/; inside one folder they are relative. The layout is:
 //   src/app        wires the app together; may import anything
 //   src/features   one folder per feature; a feature may import shared/ and nothing from another feature. Code outside a
 //                  feature (the app) imports it only through its index.ts, the feature's public API
@@ -9,7 +9,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 
 const SRC = resolve(import.meta.dirname, '..', 'src')
-const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)(['"])(\.{1,2}\/[^'"]+)\1/g
+const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)(['"])((?:\.{1,2}\/|@(?:app|features|shared)\/)[^'"]+)\1/g
+// The aliases of tsconfig.json (`paths`) and vite.config.ts (`resolve.alias`).
+const ALIASES: Record<string, string> = { '@app/': join(SRC, 'app') + sep, '@features/': join(SRC, 'features') + sep, '@shared/': join(SRC, 'shared') + sep }
 // The non-UI parts of shared/. They may import each other but not what is built on top of them.
 const BASE = new Set(['api', 'lib', 'i18n', 'theme', 'demo'])
 const ABOVE_BASE = new Set(['components', 'preview', 'auth', 'pwa'])
@@ -30,16 +32,36 @@ function place(file: string): { area: 'features' | 'shared' | 'app' | 'root'; na
   return { area: 'root', name: '' }
 }
 
+/** The unit a file belongs to: a feature, a part of shared/, a part of app/, or the entry files. Relative paths stay inside it. */
+function unitOf(file: string): string {
+  const parts = relative(SRC, file).split(sep)
+  if (parts[0] === 'features') return `features/${parts[1]}`
+  if (parts[0] === 'shared') return parts.length > 2 ? `shared/${parts[1]}` : 'shared'
+  if (parts[0] === 'app') return `app/${parts[1]}`
+  return 'root'
+}
+
+function aliasFor(file: string): string {
+  const [head, ...rest] = relative(SRC, file).split(sep)
+  return `@${head}/${rest.join('/')}`
+}
+
 const problems: string[] = []
 for (const file of sourceFiles(SRC)) {
   const from = place(file)
   const text = readFileSync(file, 'utf8')
   for (const match of text.matchAll(IMPORT)) {
-    const target = resolve(dirname(file), match[2])
+    const spec = match[2]
+    const alias = Object.keys(ALIASES).find((prefix) => spec.startsWith(prefix))
+    const target = alias ? resolve(ALIASES[alias], spec.slice(alias.length)) : resolve(dirname(file), spec)
     if (relative(SRC, target).startsWith('..')) continue // package.json and other files outside src/
     const to = place(target)
     const where = `${relative(SRC, file)} imports ${relative(SRC, target)}`
-    if (from.area === 'shared' && (to.area === 'features' || to.area === 'app' || to.area === 'root')) {
+    if (!alias && unitOf(file) !== unitOf(target)) {
+      problems.push(`${where}: import across folders with an alias (${aliasFor(target)}), not a relative path`)
+    } else if (alias && unitOf(file) === unitOf(target)) {
+      problems.push(`${where}: inside one folder use a relative path, not ${spec}`)
+    } else if (from.area === 'shared' && (to.area === 'features' || to.area === 'app' || to.area === 'root')) {
       problems.push(`${where}: shared code must not import ${to.area}`)
     } else if (from.area === 'features' && (to.area === 'app' || to.area === 'root')) {
       problems.push(`${where}: a feature must not import the app wiring`)

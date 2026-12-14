@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Divider, IconButton, Popover, Stack, Tooltip, Typography } from '@mui/material'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import { useTranslation } from 'react-i18next'
-import { useBackClose } from '../../shared/lib/backClose.ts'
-import { LETTER_SCALE } from '../../shared/lib/grades.ts'
+import { useBackClose } from '@shared/lib/backClose.ts'
+import { LETTER_SCALE } from '@shared/lib/grades.ts'
 import LetterChip from './LetterChip.tsx'
 
 const SCHOLARSHIPS = [

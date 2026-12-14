@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { AttendanceStudent, CourseAttendance } from '../../../shared/api/types.ts'
-import { absenceLimit, absenceStatus, countHeld, countMarks } from '../../../shared/lib/attendance.ts'
-import type { Tone } from '../../../shared/lib/format.ts'
-import AbsenceStatusChip from '../../../shared/components/absence/AbsenceStatusChip.tsx'
-import StatusInfoButton from '../../../shared/components/absence/StatusInfoButton.tsx'
+import type { AttendanceStudent, CourseAttendance } from '@shared/api/types.ts'
+import { absenceLimit, absenceStatus, countHeld, countMarks } from '@shared/lib/attendance.ts'
+import type { Tone } from '@shared/lib/format.ts'
+import AbsenceStatusChip from '@shared/components/absence/AbsenceStatusChip.tsx'
+import StatusInfoButton from '@shared/components/absence/StatusInfoButton.tsx'
 
 /**
  * The student's figures for one course, shown above the attendance journal. The absences and the status count the

@@ -1,8 +1,8 @@
 import { Alert, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { useStoredApi } from '../../shared/api/useStoredApi.ts'
-import type { SchedulePage as ScheduleData } from '../../shared/api/types.ts'
-import { formatDateTime } from '../../shared/lib/format.ts'
+import type { useStoredApi } from '@shared/api/useStoredApi.ts'
+import type { SchedulePage as ScheduleData } from '@shared/api/types.ts'
+import { formatDateTime } from '@shared/lib/format.ts'
 
 /** What the saved copy of the timetable is doing: an update waiting, a failed check, a check running, or when it was saved. */
 export default function ScheduleStatus({ schedule }: { schedule: ReturnType<typeof useStoredApi<ScheduleData>> }) {

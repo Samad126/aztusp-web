@@ -1,4 +1,4 @@
-import type { SchedulePage } from '../api/types.ts'
+import type { SchedulePage } from '@shared/api/types.ts'
 
 // Sample data for demo mode. Every person, email and number here is made up.
 

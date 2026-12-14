@@ -1,8 +1,8 @@
-import { endpoints } from '../../shared/api/endpoints.ts'
-import { useApi } from '../../shared/api/useApi.ts'
-import type { NoticeDetail } from '../../shared/api/types.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import { useApi } from '@shared/api/useApi.ts'
+import type { NoticeDetail } from '@shared/api/types.ts'
 import { useTranslation } from 'react-i18next'
-import RecordDialog from '../../shared/components/record/RecordDialog.tsx'
+import RecordDialog from '@shared/components/record/RecordDialog.tsx'
 
 export default function NoticeDialog({ noticeId, onClose }: { noticeId: string | null; onClose: () => void }) {
   const { t } = useTranslation()

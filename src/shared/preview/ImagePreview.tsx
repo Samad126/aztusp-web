@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Box, Stack } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import type { MessageKey } from '../i18n/locales/en.ts'
+import type { MessageKey } from '@shared/i18n/locales/en.ts'
 import type { OcrResult } from './lib/ocr.ts'
 import OcrBar from './OcrBar.tsx'
 import type { OcrState } from './ocrState.ts'

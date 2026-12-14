@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { IconButton, Popover, Stack, Tooltip, Typography } from '@mui/material'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import { useTranslation } from 'react-i18next'
-import { useBackClose } from '../../lib/backClose.ts'
+import { useBackClose } from '@shared/lib/backClose.ts'
 import AbsenceStatusChip from './AbsenceStatusChip.tsx'
 
 const STATUSES = [

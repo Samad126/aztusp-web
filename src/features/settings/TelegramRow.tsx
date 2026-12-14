@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Alert, Box, Button, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
-import { apiDelete, apiPost } from '../../shared/api/client.ts'
-import { endpoints } from '../../shared/api/endpoints.ts'
-import type { TelegramLink } from '../../shared/api/types.ts'
-import { isUrl } from '../../shared/lib/format.ts'
-import { errorMessage } from '../../shared/lib/errors.ts'
+import { apiDelete, apiPost } from '@shared/api/client.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import type { TelegramLink } from '@shared/api/types.ts'
+import { isUrl } from '@shared/lib/format.ts'
+import { errorMessage } from '@shared/lib/errors.ts'
 
 export default function TelegramRow({ linked, onChanged }: { linked: boolean; onChanged: () => void }) {
   const { t } = useTranslation()

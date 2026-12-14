@@ -5,7 +5,7 @@ import MeetingRoomOutlinedIcon from '@mui/icons-material/MeetingRoomOutlined'
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
 import { useTranslation } from 'react-i18next'
-import { lessonTypeLabel, weekLabel } from '../../../shared/i18n/index.ts'
+import { lessonTypeLabel, weekLabel } from '@shared/i18n/index.ts'
 import type { ScheduleItem } from '../lib/timetable/model.ts'
 
 /**

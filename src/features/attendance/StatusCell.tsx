@@ -1,6 +1,6 @@
 import { LinearProgress, Stack, Typography } from '@mui/material'
-import AbsenceStatusChip from '../../shared/components/absence/AbsenceStatusChip.tsx'
-import StatusInfoButton from '../../shared/components/absence/StatusInfoButton.tsx'
+import AbsenceStatusChip from '@shared/components/absence/AbsenceStatusChip.tsx'
+import StatusInfoButton from '@shared/components/absence/StatusInfoButton.tsx'
 import { statusOf, type Row } from './rows.ts'
 
 /** The status column: the student's standing against the absence limit, with the typed lessons counted as missed. */

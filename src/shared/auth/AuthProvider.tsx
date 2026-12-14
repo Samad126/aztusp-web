@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { apiPost } from '../api/client.ts'
-import { endpoints } from '../api/endpoints.ts'
-import { session } from '../api/session.ts'
-import type { TokenResponse } from '../api/types.ts'
-import { clearApiCache } from '../api/useApi.ts'
-import { clearStoredApi } from '../api/useStoredApi.ts'
-import { DEMO_USERNAME } from '../demo/student.ts'
+import { apiPost } from '@shared/api/client.ts'
+import { endpoints } from '@shared/api/endpoints.ts'
+import { session } from '@shared/api/session.ts'
+import type { TokenResponse } from '@shared/api/types.ts'
+import { clearApiCache } from '@shared/api/useApi.ts'
+import { clearStoredApi } from '@shared/api/useStoredApi.ts'
+import { DEMO_USERNAME } from '@shared/demo/student.ts'
 import { AuthContext } from './AuthContext.ts'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
