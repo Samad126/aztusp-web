@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 declare const __APP_VERSION__: string
-/** Where the text-recognition files are served from (build/ocrAssets.ts). */
+/** Where the text-recognition files are served from (tooling/ocrAssets.ts). */
 declare const __OCR_BASE__: string
 
 interface ImportMetaEnv {

@@ -13,8 +13,8 @@ import { useStoredApi } from '@shared/api/useStoredApi.ts'
 import { useTranslation } from 'react-i18next'
 import type { SchedulePage as ScheduleData, ScheduleView } from '@shared/api/types.ts'
 import { readStorage, writeStorage } from '@shared/lib/storage.ts'
-import { buildGrid, buildList } from './lib/timetable/model.ts'
-import { resolveWeek, type WeekFilter } from './lib/timetable/week.ts'
+import { buildGrid, buildList } from './lib/model.ts'
+import { resolveWeek, type WeekFilter } from './lib/week.ts'
 
 const VIEW_KEY = 'userhelper-schedule-view'
 

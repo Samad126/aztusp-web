@@ -1,7 +1,7 @@
 {
   "name": "userhelper",
   "private": true,
-  "version": "0.27.3",
+  "version": "0.27.4",
   "description": "React + MUI dashboard for AzTU students: courses, grades, attendance, timetable and notices from their university account.",
   "license": "MIT",
   "homepage": "https://aztu.alakbaroff.com",
@@ -14,7 +14,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc",
-    "lint": "oxlint && bun scripts/checkStructure.ts",
+    "lint": "oxlint && bun tooling/checkStructure.ts",
     "hooks": "git config core.hooksPath .githooks",
     "preview": "vite preview"
   },

@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import pkg from './package.json' with { type: 'json' }
-import { OCR_BASE, ocrAssets } from './build/ocrAssets.ts'
+import { OCR_BASE, ocrAssets } from './tooling/ocrAssets.ts'
 
 // https://vite.dev/config/
 export default defineConfig({

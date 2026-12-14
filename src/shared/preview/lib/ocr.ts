@@ -1,5 +1,5 @@
 // Text recognition for scanned PDF pages and pictures, done in the browser with tesseract.js: the file never leaves
-// the device. The engine and language data are served from this site (build/ocrAssets.ts) the first time OCR is used,
+// the device. The engine and language data are served from this site (tooling/ocrAssets.ts) the first time OCR is used,
 // and the browser keeps the language data, so later runs start quickly.
 import type { Worker } from 'tesseract.js'
 

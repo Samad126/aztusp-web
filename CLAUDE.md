@@ -19,7 +19,7 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 - Imports: leaving a folder uses an alias (`@shared/...`, `@features/...`, `@app/...`; set in `tsconfig.json` and `vite.config.ts`), staying inside one
   feature or one `shared/<part>` folder uses a relative path (`./Foo.tsx`). `bun run lint` fails on a relative path that leaves its folder.
 - Inside `shared/`, `api`, `lib`, `i18n`, `theme` and `demo` are below the UI and import no components, previews, auth or pwa code.
-  `bun run lint` checks all of this from the real import paths (`scripts/checkStructure.ts`).
+  `bun run lint` checks all of this from the real import paths (`tooling/checkStructure.ts`).
 
 ## Commands
 - `bun run dev` | `bun run typecheck` | `bun run lint` | `bun run build` (typecheck + vite build)
@@ -49,7 +49,7 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 
 ## Self-hosted assets and security headers
 - Nothing loads from a CDN: Roboto comes from `@fontsource/roboto` (imported in `main.tsx`), and the text-recognition worker, engine and
-  language data are published under `/ocr/<tesseract.js version>/` by `build/ocrAssets.ts` (served by the dev server too).
-- `security-headers.conf` (copied into the nginx image) holds the security headers. Its CSP is still `Content-Security-Policy-Report-Only`;
+  language data are published under `/ocr/<tesseract.js version>/` by `tooling/ocrAssets.ts` (served by the dev server too).
+- `deploy/docker/security-headers.conf` (copied into the nginx image; the container's `nginx.conf` is beside it) holds the security headers. Its CSP is still `Content-Security-Policy-Report-Only`;
   rename it to `Content-Security-Policy` once a normal session shows no "[Report Only]" lines in the browser console.
   A new place the app talks to or loads code from needs adding to that policy.
