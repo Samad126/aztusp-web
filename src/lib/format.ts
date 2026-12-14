@@ -35,6 +35,11 @@ export function isUrl(value: string) {
   return /^https?:\/\//i.test(value)
 }
 
+/** A link the API passed on from teacher-written text that is safe to put in an href: web or mail addresses only. */
+export function isSafeLink(value: string) {
+  return /^(https?:\/\/|mailto:)/i.test(value.trim())
+}
+
 export type Tone = 'success' | 'info' | 'warning' | 'error' | 'default'
 
 export function gradeTone(grade: string): Tone {

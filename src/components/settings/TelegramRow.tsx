@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { apiDelete, apiPost } from '../../api/client.ts'
 import { endpoints } from '../../api/endpoints.ts'
 import type { TelegramLink } from '../../api/types.ts'
+import { isUrl } from '../../lib/format.ts'
 
 export default function TelegramRow({ linked, onChanged }: { linked: boolean; onChanged: () => void }) {
   const { t } = useTranslation()
@@ -30,6 +31,8 @@ export default function TelegramRow({ linked, onChanged }: { linked: boolean; on
     if (tab) tab.opener = null
     try {
       const link = await apiPost<TelegramLink>(endpoints.telegramLink)
+      // Only ever open a web address, whatever the API answers.
+      if (!isUrl(link.url)) throw new Error(t('error.network'))
       if (tab) tab.location.href = link.url
       else setFallbackUrl(link.url)
       setWaiting(true)

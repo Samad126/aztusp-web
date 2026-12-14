@@ -11,11 +11,18 @@ export interface Sheet {
 
 const MAX_ROWS = 500
 const MAX_COLUMNS = 40
+// Limits against zip bombs: a few kilobytes can unpack to gigabytes and freeze the tab.
+const MAX_FILE_BYTES = 30 * 1024 * 1024
+const MAX_PART_BYTES = 20 * 1024 * 1024
+const MAX_ENTRIES = 5000
 
 const parser = () => new DOMParser()
 
 async function xml(zip: JSZip, path: string): Promise<Document | null> {
   const file = zip.file(path)
+  // The size in the zip directory is checked by JSZip against the real content, so it cannot be understated.
+  const declared = (file as unknown as { _data?: { uncompressedSize?: number } } | null)?._data?.uncompressedSize ?? 0
+  if (declared > MAX_PART_BYTES) throw new Error('Workbook part is too large')
   return file ? parser().parseFromString(await file.async('text'), 'application/xml') : null
 }
 
@@ -64,7 +71,9 @@ function columnIndex(ref: string): number {
 }
 
 export async function readSheets(data: Blob): Promise<Sheet[]> {
+  if (data.size > MAX_FILE_BYTES) throw new Error('Workbook is too large')
   const zip = await JSZip.loadAsync(await data.arrayBuffer())
+  if (Object.keys(zip.files).length > MAX_ENTRIES) throw new Error('Workbook has too many parts')
   const workbook = await xml(zip, 'xl/workbook.xml')
   if (!workbook) return []
   const rels = await relationships(zip, 'xl/workbook.xml')

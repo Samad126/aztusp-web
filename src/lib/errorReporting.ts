@@ -87,7 +87,8 @@ export function reportServerError(status: number, detail: string, { method, path
     scope.setTag('kind', 'server')
     scope.setTag('status', String(status))
     scope.setTag('endpoint', endpoint)
-    scope.setContext('response', { method, endpoint, api, status, detail })
+    // The detail is the API's error text; keep it short so user data in it is not sent along.
+    scope.setContext('response', { method, endpoint, api, status, detail: detail.slice(0, 200) })
     scope.setFingerprint(['server', String(status), method, endpoint])
     const reported = new Error(`HTTP ${status}: ${method} ${endpoint}`)
     reported.name = 'ServerError'

@@ -1,7 +1,7 @@
 {
   "name": "userhelper",
   "private": true,
-  "version": "0.25.4",
+  "version": "0.25.5",
   "description": "React + MUI dashboard for AzTU students: courses, grades, attendance, timetable and notices from their university account.",
   "license": "MIT",
   "homepage": "https://aztu.alakbaroff.com",
@@ -32,7 +32,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.0.16",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.7",
     "swiper": "^14.3.0",
     "tesseract.js": "7.0.0"
   },

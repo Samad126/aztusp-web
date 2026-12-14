@@ -7,7 +7,7 @@ import { apiDelete, apiPostForm } from '../api/client.ts'
 import { useApi } from '../api/useApi.ts'
 import { endpoints } from '../api/endpoints.ts'
 import type { Attachment, TaskDetail } from '../api/types.ts'
-import { formatDate } from '../lib/format.ts'
+import { formatDate, isSafeLink } from '../lib/format.ts'
 import AttachmentButton from './AttachmentButton.tsx'
 import FileDropZone from './FileDropZone.tsx'
 import FileName from './FileName.tsx'
@@ -65,12 +65,12 @@ export default function TaskDialog({
       after={
         data && (
           <>
-            {data.links.length > 0 && (
+            {data.links.some(isSafeLink) && (
               <Stack spacing={0.5}>
                 <Typography variant="overline" sx={{ color: 'text.secondary' }}>
                   {t('tasks.links')}
                 </Typography>
-                {data.links.map((link) => (
+                {data.links.filter(isSafeLink).map((link) => (
                   <Link key={link} href={link} target="_blank" rel="noopener noreferrer" sx={{ wordBreak: 'break-all' }}>
                     {link}
                   </Link>
