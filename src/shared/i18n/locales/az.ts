@@ -307,7 +307,7 @@ export const az: Record<MessageKey, string> = {
   'settings.installIosStep3': '«Ana ekrana əlavə et» seçin, sonra «Əlavə et» düyməsinə toxunun.',
 
   'subscriptions.title': 'Abunəliklər',
-  'subscriptions.description': 'İzlədiyiniz şey dəyişəndə Telegram, e-poçt və ya hər ikisi ilə mesaj alın. Nəticələr 30 dəqiqədən bir yoxlanılır.',
+  'subscriptions.description': 'İzlədiyiniz şey dəyişəndə Telegram, e-poçt və ya hər ikisi ilə mesaj alın. Nəticələr saat 09:00-dan gecə yarısınadək 30 dəqiqədən bir yoxlanılır.',
   'subscriptions.telegram': 'Telegram',
   'subscriptions.telegramHint': 'Mesajlar Telegram söhbətinizə gəlir. Telegram qoşulandan sonra e-poçt məcburi deyil.',
   'subscriptions.telegramConnected': 'Qoşulub. Mesajlar Telegram söhbətinizə göndərilir.',
@@ -326,7 +326,7 @@ export const az: Record<MessageKey, string> = {
   'subscriptions.turnOn': 'Abunə ol',
   'subscriptions.save': 'Yadda saxla',
   'subscriptions.turnOff': 'Abunəni ləğv et',
-  'subscriptions.saved': 'Yadda saxlanıldı. Nəticələriniz 30 dəqiqədən bir yoxlanılır.',
+  'subscriptions.saved': 'Yadda saxlanıldı. Nəticələriniz saat 09:00-dan gecə yarısınadək 30 dəqiqədən bir yoxlanılır.',
   'subscriptions.turnedOff': 'Bildirişlər söndürüldü. E-poçtunuz və saxlanılan nəticələr silindi.',
   'subscriptions.wrongPassword': 'Sayt girişdə saxlanılan parolu qəbul etmədi, ona görə yoxlamalar dayandırılıb. Çıxış edib yenidən daxil olun ki, yoxlamalar davam etsin.',
   'subscriptions.relogin': 'Girişiniz bitib, ya da sayt girişdə saxlanılan parolu artıq qəbul etmir. Çıxış edib yenidən daxil olun, sonra yenidən yadda saxlayın.',

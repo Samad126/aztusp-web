@@ -305,7 +305,7 @@ export const en = {
   'settings.installIosStep3': 'Choose Add to Home Screen, then tap Add.',
 
   'subscriptions.title': 'Subscriptions',
-  'subscriptions.description': 'Get a message when something you watch changes, by Telegram, email or both. Results are checked every 30 minutes.',
+  'subscriptions.description': 'Get a message when something you watch changes, by Telegram, email or both. Results are checked every 30 minutes, from 09:00 until midnight.',
   'subscriptions.telegram': 'Telegram',
   'subscriptions.telegramHint': 'Messages arrive in your Telegram chat. Once it is connected, an email is optional.',
   'subscriptions.telegramConnected': 'Connected. Messages go to your Telegram chat.',
@@ -324,7 +324,7 @@ export const en = {
   'subscriptions.turnOn': 'Turn on',
   'subscriptions.save': 'Save',
   'subscriptions.turnOff': 'Turn off',
-  'subscriptions.saved': 'Saved. Your results are checked every 30 minutes.',
+  'subscriptions.saved': 'Saved. Your results are checked every 30 minutes, from 09:00 until midnight.',
   'subscriptions.turnedOff': 'Notifications are off. Your email and saved results were deleted.',
   'subscriptions.wrongPassword': 'The site rejected the password saved at sign-in, so checks are paused. Sign out and sign in again to resume them.',
   'subscriptions.relogin': 'Your sign-in has ended, or the site no longer accepts the password saved at sign-in. Sign out, sign in again, then save again.',
