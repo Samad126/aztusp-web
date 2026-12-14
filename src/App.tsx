@@ -12,9 +12,12 @@ import SchedulePage from './pages/SchedulePage.tsx'
 import GradesPage from './pages/GradesPage.tsx'
 import AttendancePage from './pages/AttendancePage.tsx'
 import NoticesPage from './pages/NoticesPage.tsx'
+import { useDocumentSeo } from './seo/useDocumentSeo.ts'
 import SettingsPage from './pages/SettingsPage.tsx'
 
 function App() {
+  useDocumentSeo()
+
   return (
     <ColorModeProvider>
       <CssBaseline />

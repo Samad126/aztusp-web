@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /$
+Allow: /login
+Disallow: /courses
+Disallow: /schedule
+Disallow: /grades
+Disallow: /attendance
+Disallow: /notices
+Disallow: /settings
+
+Sitemap: https://aztu.alakbaroff.com/sitemap.xml

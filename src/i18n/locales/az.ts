@@ -3,6 +3,7 @@ import type { MessageKey } from './en.ts'
 export const az: Record<MessageKey, string> = {
   'app.name': 'Azərbaycan Texniki Universiteti',
   'app.shortName': 'AzTU',
+  'seo.title': 'AzTU Tələbə Paneli – Fənlər, Qiymətlər, Cədvəl və Davamiyyət',
   'nav.home': 'Ana səhifə',
   'nav.courses': 'Kurslar',
   'nav.schedule': 'Dərs cədvəli',

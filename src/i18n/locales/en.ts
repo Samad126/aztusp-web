@@ -1,6 +1,7 @@
 export const en = {
   'app.name': 'Azerbaijan Technical University',
   'app.shortName': 'AZTU',
+  'seo.title': 'AZTU Student Dashboard – Courses, Grades, Schedule & Attendance',
   'nav.home': 'Home',
   'nav.courses': 'Courses',
   'nav.schedule': 'Schedule',
