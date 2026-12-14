@@ -229,6 +229,11 @@ export interface CourseAttendance {
   students: AttendanceStudent[]
 }
 
+/** `/me/attendance`: every current course with its journal, or the reason that course could not be read. */
+export interface AttendanceOverview {
+  courses: { course: Course; attendance: CourseAttendance | null; error: string | null }[]
+}
+
 export type CourseTab = 'notices' | 'board' | 'materials' | 'tasks'
 
 // Change notifications (`/me/notifications`) and the Telegram link (`/me/telegram`).

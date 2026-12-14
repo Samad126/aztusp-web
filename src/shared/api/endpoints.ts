@@ -28,5 +28,6 @@ export const endpoints = {
   taskSubmissionFile: (courseId: string, taskId: string, fileNo: string) =>
     `${V1}/courses/${encodeURIComponent(courseId)}/tasks/${encodeURIComponent(taskId)}/submission/files/${encodeURIComponent(fileNo)}`,
   courseScores: (id: string) => `${V1}/courses/${encodeURIComponent(id)}/scores`,
+  attendance: `${V1}/me/attendance`,
   courseAttendance: (id: string) => `${V1}/courses/${encodeURIComponent(id)}/attendance`,
 }

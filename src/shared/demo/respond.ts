@@ -19,6 +19,7 @@ const responses = new Map<string, unknown>([
   [endpoints.telegram, telegram],
   [endpoints.courses, demoCourses.map((demo) => demo.course)],
   [endpoints.schedule, scheduleFor()],
+  [endpoints.attendance, { courses: demoCourses.map((demo) => ({ course: demo.course, attendance: demo.attendance, error: null })) }],
 ])
 for (const detail of noticeDetails) responses.set(endpoints.notice(detail.id), detail)
 for (const demo of demoCourses) {

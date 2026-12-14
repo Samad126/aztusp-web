@@ -1,7 +1,7 @@
 {
   "name": "userhelper",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "React + MUI dashboard for AzTU students: courses, grades, attendance, timetable and notices from their university account.",
   "license": "MIT",
   "homepage": "https://aztu.alakbaroff.com",
