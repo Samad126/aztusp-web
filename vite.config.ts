@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 import { OCR_BASE, ocrAssets } from './tooling/ocrAssets.ts'
 
@@ -15,6 +15,8 @@ export default defineConfig({
       '@shared': fileURLToPath(new URL('./src/shared', import.meta.url)),
     },
   },
+  // Tests sit next to the code (name.test.ts) and cover the logic that needs no browser. The aliases above apply to them too.
+  test: { environment: 'node', include: ['src/**/*.test.ts'] },
   // The release name of error reports (src/shared/lib/errorReporting.ts).
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __OCR_BASE__: JSON.stringify(OCR_BASE) },
   // Lets browsers and Lighthouse map the minified bundle back to the source (the repo is public anyway).

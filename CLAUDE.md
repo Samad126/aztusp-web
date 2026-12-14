@@ -22,8 +22,9 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
   `bun run lint` checks all of this from the real import paths (`tooling/checkStructure.ts`).
 
 ## Commands
-- `bun run dev` | `bun run typecheck` | `bun run lint` | `bun run build` (typecheck + vite build)
-- Before finishing a change: `bun run typecheck && bun run lint`.
+- `bun run dev` | `bun run typecheck` | `bun run lint` | `bun run test` (Vitest) | `bun run build` (typecheck + vite build)
+- Before finishing a change: `bun run typecheck && bun run lint && bun run test`. Tests sit next to the code (`name.test.ts`) and cover logic that
+  needs no browser (`shared/lib/`, `features/*/lib/`); a new rule in grading, attendance or the timetable comes with a test.
 - `bun run hooks` (once per clone) turns on the pre-commit hook that runs both.
 - `.oxlintrc.json` enforces the structure: one component per file, no import cycles, no `any`/`console`, files under 250 lines, functions under
   150 lines, complexity 15 (a few known exceptions are capped at their current value there; lower them when you split those files),

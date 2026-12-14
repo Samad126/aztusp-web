@@ -29,8 +29,9 @@ bun install
 
 - `bun run dev` - start the dev server on http://localhost:5173
 - `bun run build` - production build
+- `bun run test` - run the unit tests (Vitest; files named `*.test.ts` next to the code)
 - `bun run lint` - run oxlint (it also enforces the folder and component rules in `.oxlintrc.json`)
-- `bun run hooks` - run the typecheck and lint before each commit (once per clone)
+- `bun run hooks` - run the typecheck, lint and tests before each commit (once per clone)
 - `bun run typecheck` - run tsc
 - `bun run preview` - serve the production build locally
 

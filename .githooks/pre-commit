@@ -1,5 +1,6 @@
 #!/bin/sh
-# Typecheck and lint before each commit, the same checks CI runs. Turn it on once per clone: bun run hooks
+# Typecheck, lint and test before each commit, the same checks CI runs. Turn it on once per clone: bun run hooks
 set -e
 bun run typecheck
 bun run lint
+bun run test
