@@ -10,7 +10,7 @@ import ThemeToggle from '../components/ThemeToggle.tsx'
 import { findNavItem } from '../navigation.ts'
 import { useAuth } from '../auth/AuthContext.ts'
 import { useTranslation } from 'react-i18next'
-import { DRAWER_WIDTH, HEADER_HEIGHT, MOBILE_DRAWER_WIDTH } from './constants.ts'
+import { DRAWER_WIDTH, HEADER_HEIGHT, MOBILE_DRAWER_WIDTH } from '../theme/layout.ts'
 
 const drawerPaperSx = {
   '& .MuiDrawer-paper': {

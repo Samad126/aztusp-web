@@ -1,8 +1,56 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
+  "plugins": ["react", "oxc", "import", "typescript", "jsx-a11y"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/no-array-index-key": "warn",
+    // One component per file (src/components/*, src/pages/*): split a second one into its own file.
+    "react/no-multi-comp": "error",
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "typescript/no-explicit-any": "error",
+    "eslint/no-console": "error",
+    "eslint/max-lines": ["error", { "max": 250, "skipBlankLines": true, "skipComments": true }],
+    "eslint/max-lines-per-function": ["error", { "max": 150, "skipBlankLines": true, "skipComments": true }],
+    "eslint/complexity": ["error", 15],
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/label-has-associated-control": "error",
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/no-static-element-interactions": "error",
+    // Deliberate choices: the sign-in form focuses its first field, and ARIA roles are used where no single tag fits.
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "overrides": [
+    {
+      // The UI layers below depend on nothing above them: lib and api know no components or pages, components know no pages.
+      "files": ["src/lib/**", "src/api/**", "src/i18n/**", "src/theme/**"],
+      "rules": {
+        "eslint/no-restricted-imports": ["error", { "patterns": [{ "group": ["**/components/**", "**/pages/**", "**/layouts/**"], "message": "lib, api, i18n and theme must not import UI (components, pages, layouts)." }] }]
+      }
+    },
+    {
+      "files": ["src/components/**"],
+      "rules": {
+        "eslint/no-restricted-imports": ["error", { "patterns": [{ "group": ["**/pages/**", "**/layouts/**"], "message": "Shared components must not import pages or layouts: what only one page uses lives next to that page." }] }]
+      }
+    },
+    {
+      // Translation tables: long by nature.
+      "files": ["src/i18n/locales/**"],
+      "rules": { "eslint/max-lines": "off" }
+    },
+    {
+      // Known tech debt: these are capped at what they are today, so they cannot grow. Lower the number as each one is split.
+      "files": ["src/lib/officeFiles.ts", "src/api/client.ts", "src/components/preview/FilePreviewDialog.tsx", "src/pages/settings/SubscriptionForm.tsx", "src/components/table/DataTable.tsx", "src/pages/LoginPage.tsx", "src/pages/HomePage.tsx"],
+      "rules": { "eslint/complexity": ["error", 30] }
+    },
+    {
+      "files": ["src/components/table/DataTable.tsx"],
+      "rules": { "eslint/max-lines-per-function": ["error", { "max": 180, "skipBlankLines": true, "skipComments": true }] }
+    }
+  ]
 }

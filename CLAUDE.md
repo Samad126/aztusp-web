@@ -14,6 +14,10 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 ## Commands
 - `bun run dev` | `bun run typecheck` | `bun run lint` | `bun run build` (typecheck + vite build)
 - Before finishing a change: `bun run typecheck && bun run lint`.
+- `bun run hooks` (once per clone) turns on the pre-commit hook that runs both.
+- `.oxlintrc.json` enforces the structure: one component per file, no import cycles, no `any`/`console`, files under 250 lines, functions under
+  150 lines, complexity 15 (a few known exceptions are capped at their current value there; lower them when you split those files),
+  `lib/`/`api/`/`i18n/`/`theme/` import no UI and `components/` imports no pages.
 
 ## Conventions
 - Never hard-code user-facing text: add the key to **both** `en.ts` and `az.ts` and use `t('...')`.
