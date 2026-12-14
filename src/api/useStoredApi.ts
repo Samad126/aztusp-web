@@ -5,6 +5,8 @@ import { fetchCached } from './useApi.ts'
 
 // Responses kept in localStorage so a page can open on the last copy at once, while a fresh one loads in the background.
 const PREFIX = 'userhelper-cache:'
+// A copy older than this is not shown any more: it would be a timetable from a past semester, and it is personal data.
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 
 interface Stored<T> {
   at: number
@@ -23,7 +25,8 @@ function readStored<T>(key: string | null): Stored<T> | null {
     const raw = window.localStorage.getItem(key)
     if (raw === null) return null
     const parsed = JSON.parse(raw) as Stored<T>
-    return typeof parsed?.at === 'number' && parsed.data !== undefined ? parsed : null
+    const valid = typeof parsed?.at === 'number' && parsed.data !== undefined
+    return valid && Date.now() - parsed.at < MAX_AGE_MS ? parsed : null
   } catch {
     // Blocked storage or a damaged entry: load as if nothing was saved.
     return null

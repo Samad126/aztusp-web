@@ -1,32 +1,20 @@
 import { useState } from 'react'
-import {
-  Alert,
-  Button,
-  CircularProgress,
-  MenuItem,
-  Snackbar,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from '@mui/material'
-import ViewModuleOutlinedIcon from '@mui/icons-material/ViewModuleOutlined'
-import ViewListOutlinedIcon from '@mui/icons-material/ViewListOutlined'
+import { Stack } from '@mui/material'
 import Async from '../components/state/Async.tsx'
 import EmptyState from '../components/state/EmptyState.tsx'
 import PageHeader from '../components/PageHeader.tsx'
+import ScheduleControls from './schedule/ScheduleControls.tsx'
+import ScheduleStatus from './schedule/ScheduleStatus.tsx'
+import ScheduleUpdateSnackbar from './schedule/ScheduleUpdateSnackbar.tsx'
 import TimetableGrid from '../components/timetable/TimetableGrid.tsx'
 import TimetableList from '../components/timetable/TimetableList.tsx'
 import { endpoints } from '../api/endpoints.ts'
 import { useStoredApi } from '../api/useStoredApi.ts'
 import { useTranslation } from 'react-i18next'
 import type { SchedulePage as ScheduleData, ScheduleView } from '../api/types.ts'
-import { weekLabel } from '../i18n/index.ts'
-import { formatDateTime } from '../lib/format.ts'
 import { readStorage, writeStorage } from '../lib/storage.ts'
 import { buildGrid, buildList } from '../lib/timetable/model.ts'
-import { currentWeek, resolveWeek, type WeekFilter } from '../lib/timetable/week.ts'
+import { resolveWeek, type WeekFilter } from '../lib/timetable/week.ts'
 
 const VIEW_KEY = 'userhelper-schedule-view'
 
@@ -40,7 +28,7 @@ function rememberView(view: ScheduleView) {
 }
 
 export default function SchedulePage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [view, setView] = useState<ScheduleView>(savedView)
   // The week filter starts on the week today falls in (Baku time, counted from 15 September).
   const [weekFilter, setWeekFilter] = useState<WeekFilter>('current')
@@ -48,8 +36,6 @@ export default function SchedulePage() {
   // One response serves both views: the rows are laid out as a list or a grid here, so switching view makes no request.
   // Opens on the copy saved in this browser; a changed timetable from the background check waits for the student.
   const schedule = useStoredApi<ScheduleData>(endpoints.schedule, 'schedule')
-  // The snackbar closes on its own or when dismissed; the alert above the timetable stays until the update is applied.
-  const [dismissed, setDismissed] = useState<ScheduleData | undefined>()
   const semesters = schedule.data?.sections.semesters ?? []
 
   return (
@@ -58,104 +44,19 @@ export default function SchedulePage() {
         title={t('schedule.title')}
         description={t('schedule.description')}
         actions={
-          <Stack direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1.5 }}>
-            <TextField
-              select
-              size="small"
-              label={t('schedule.week')}
-              value={weekFilter}
-              onChange={(event) => setWeekFilter(event.target.value as WeekFilter)}
-              sx={{ minWidth: 200 }}
-            >
-              <MenuItem value="current">{t('schedule.weekCurrent', { week: weekLabel(currentWeek()) })}</MenuItem>
-              <MenuItem value="all">{t('schedule.weekAll')}</MenuItem>
-              <MenuItem value="upper">{weekLabel('upper')}</MenuItem>
-              <MenuItem value="lower">{weekLabel('lower')}</MenuItem>
-            </TextField>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={view}
-              aria-label={t('schedule.view')}
-              onChange={(_, value: ScheduleView | null) => {
-                if (!value) return
-                setView(value)
-                rememberView(value)
-              }}
-            >
-              <ToggleButton value="grid" sx={{ px: 2, textTransform: 'none' }}>
-                <ViewModuleOutlinedIcon fontSize="small" sx={{ mr: 0.75 }} />
-                {t('schedule.viewGrid')}
-              </ToggleButton>
-              <ToggleButton value="list" sx={{ px: 2, textTransform: 'none' }}>
-                <ViewListOutlinedIcon fontSize="small" sx={{ mr: 0.75 }} />
-                {t('schedule.viewList')}
-              </ToggleButton>
-            </ToggleButtonGroup>
-          </Stack>
+          <ScheduleControls
+            weekFilter={weekFilter}
+            onWeekFilterChange={setWeekFilter}
+            view={view}
+            onViewChange={(next) => {
+              setView(next)
+              rememberView(next)
+            }}
+          />
         }
       />
-      {schedule.data !== undefined && (
-        <Stack spacing={1.5} sx={{ mb: 2 }}>
-          {schedule.update !== undefined && (
-            <Alert
-              severity="info"
-              action={
-                <Button color="inherit" size="small" onClick={schedule.applyUpdate}>
-                  {t('schedule.refresh')}
-                </Button>
-              }
-            >
-              {t('schedule.updateAvailable')}
-            </Alert>
-          )}
-          {schedule.error && (
-            <Alert
-              severity="warning"
-              action={
-                <Button color="inherit" size="small" onClick={schedule.reload}>
-                  {t('common.retry')}
-                </Button>
-              }
-            >
-              {t('schedule.checkFailed')}
-            </Alert>
-          )}
-          {schedule.checking ? (
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', color: 'text.secondary' }}>
-              <CircularProgress size={14} color="inherit" />
-              <Typography variant="caption">{t('schedule.checking')}</Typography>
-            </Stack>
-          ) : (
-            schedule.savedAt !== undefined &&
-            !schedule.error && (
-              <Typography variant="caption" color="text.secondary">
-                {t('schedule.savedAt', { time: formatDateTime(schedule.savedAt, i18n.language) })}
-              </Typography>
-            )
-          )}
-        </Stack>
-      )}
-      <Snackbar
-        open={schedule.update !== undefined && dismissed !== schedule.update}
-        autoHideDuration={10000}
-        onClose={(_, reason) => {
-          if (reason !== 'clickaway') setDismissed(schedule.update)
-        }}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      >
-        <Alert
-          severity="info"
-          variant="filled"
-          action={
-            <Button color="inherit" size="small" onClick={schedule.applyUpdate}>
-              {t('schedule.refresh')}
-            </Button>
-          }
-        >
-          {t('schedule.updateAvailable')}
-        </Alert>
-      </Snackbar>
+      <ScheduleStatus schedule={schedule} />
+      <ScheduleUpdateSnackbar update={schedule.update} onApply={schedule.applyUpdate} />
       <Async loading={schedule.loading} error={schedule.data === undefined ? schedule.error : undefined} onRetry={schedule.reload} rows={6}>
         {semesters.length === 0 ? (
           <EmptyState title={t('schedule.empty')}>{t('schedule.emptyHint')}</EmptyState>

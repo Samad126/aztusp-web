@@ -1,7 +1,9 @@
+import * as Sentry from '@sentry/react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
 import AccountMenu from '../components/AccountMenu.tsx'
+import CrashFallback from '../components/CrashFallback.tsx'
 import DemoBanner from '../components/DemoBanner.tsx'
 import Sidebar from '../components/Sidebar.tsx'
 import ThemeToggle from '../components/ThemeToggle.tsx'
@@ -83,7 +85,10 @@ export default function DashboardLayout() {
 
         <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 3 } }}>
           {demo && <DemoBanner />}
-          <Outlet />
+          {/* A page that crashes shows its error here and leaves the menu working; moving to another page starts fresh. */}
+          <Sentry.ErrorBoundary key={pathname} fallback={<CrashFallback />}>
+            <Outlet />
+          </Sentry.ErrorBoundary>
         </Box>
       </Box>
     </Box>
