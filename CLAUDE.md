@@ -4,7 +4,7 @@ React 19 + TypeScript + Vite + MUI student dashboard for the AZTUSP API (FastAPI
 Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 
 ## Layout
-- `src/pages/` – one file per route (`GradesPage`, `AttendancePage`, ...); page-specific pieces in a folder next to it.
+- `src/pages/` – one file per route (`GradesPage`, `AttendancePage`, ...); page-specific pieces in a folder next to it. Anything only one page uses lives there, not in `components/`.
 - `src/components/` – shared UI, one component per file (`table/DataTable`, `state/` with `Async`, `EmptyState`, `ErrorState` and `LoadingBlock`, dialogs).
 - `src/api/` – `endpoints.ts` (all URLs), `types.ts` (response types, mirror the backend schemas), `useApi.ts` (cached GET hook), `client.ts`.
 - `src/demo/` – sample responses so the demo login works without the API; every new endpoint needs one (`respond.ts`).

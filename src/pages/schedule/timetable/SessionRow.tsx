@@ -4,8 +4,8 @@ import MeetingRoomOutlinedIcon from '@mui/icons-material/MeetingRoomOutlined'
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
 import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined'
 import { useTranslation } from 'react-i18next'
-import { lessonTypeLabel, weekLabel } from '../../i18n/index.ts'
-import type { ScheduleItem } from '../../lib/timetable/model.ts'
+import { lessonTypeLabel, weekLabel } from '../../../i18n/index.ts'
+import type { ScheduleItem } from '../../../lib/timetable/model.ts'
 
 /** One lesson in the list view: the time, then the course, teacher and room (or the text the university printed), with its week and type. */
 export default function SessionRow({ item }: { item: ScheduleItem }) {
