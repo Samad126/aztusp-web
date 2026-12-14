@@ -5,3 +5,8 @@ dist
 *.log
 Dockerfile
 docker-compose.yml
+.env
+.env.*
+.claude
+.vscode
+tsconfig.tsbuildinfo

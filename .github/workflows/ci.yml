@@ -8,6 +8,10 @@ on:
   workflow_dispatch:
 
 # Serialise deploys: overlapping builds against the same checkout would collide.
+# The jobs only read the repository.
+permissions:
+  contents: read
+
 concurrency:
   group: deploy-aztusp-web
   cancel-in-progress: false
@@ -16,13 +20,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run build
       - name: Docker image builds
         run: docker build -t aztusp-web .
+
+  # Known vulnerabilities in the dependencies. Not required for the deploy, so an advisory published today does not block a fix.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile
+      - run: bun audit --audit-level=high
 
   deploy:
     needs: test
@@ -31,10 +44,25 @@ jobs:
     steps:
       - name: Deploy to server
         env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           SSHPASS: ${{ secrets.SSH_PASSWORD }}
+          SSH_TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
         run: |
-          command -v sshpass >/dev/null || sudo apt-get install -y sshpass
-          sshpass -e ssh -p 44544 -o StrictHostKeyChecking=no ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} << 'EOF'
+          # With a deploy key and the server's host key (secrets SSH_KEY, SSH_KNOWN_HOSTS) the connection is checked
+          # against that host key. Until both are set, the old password login is used so deploys keep working.
+          if [ -n "$SSH_KEY" ] && [ -n "$SSH_KNOWN_HOSTS" ]; then
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            SSH="ssh -p 44544 -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
+          else
+            echo "::warning::SSH_KEY and SSH_KNOWN_HOSTS are not set: deploying with the password and no host key check"
+            command -v sshpass >/dev/null || sudo apt-get install -y sshpass
+            SSH="sshpass -e ssh -p 44544 -o StrictHostKeyChecking=no"
+          fi
+          $SSH "$SSH_TARGET" << 'EOF'
             set -e
 
             # Must already be a git clone of this repo.
