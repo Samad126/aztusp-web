@@ -36,7 +36,7 @@ bun install
 
 ## Structure
 
-- `src/features/<feature>/` - one folder per feature (`home`, `login`, `courses`, `grades`, `attendance`, `schedule`, `notices`, `settings`): its page file and the pieces only it uses. A feature imports `shared/` and never another feature
+- `src/features/<feature>/` - one folder per feature (`home`, `login`, `courses`, `grades`, `attendance`, `schedule`, `notices`, `settings`): its page file and the pieces only it uses. A feature imports `shared/` and never another feature, and its `index.ts` is the only file the rest of the app may import
 - `src/shared/` - what several features use, and nothing from a feature: `components/` (one component per file, grouped by role: `shell`, `files`, `record`, `inputs`, `state`, `table`, `absence`), `preview/` (the file viewers and text recognition), `api/` (client, saved sign-in, endpoint paths, response types, the profile photo), `auth/` (sign-in state), `demo/` (sample data and `respond.ts`, which answers requests locally in demo mode), `i18n/` (English and Azerbaijani messages), `lib/` (formatting, grades and attendance helpers, `storage.ts`), `theme/`, `pwa/` (service worker registration and the install prompt; the worker itself is `public/sw.js`) and `navigation.ts` (sidebar items)
 - `src/app/` - the app frame: `layouts/DashboardLayout` (sidebar and top bar) and `seo/`. `src/App.tsx` holds the routes and `src/main.tsx` starts the app
 

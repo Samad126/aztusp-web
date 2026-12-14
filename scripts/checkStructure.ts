@@ -1,7 +1,8 @@
 // Checks who imports whom under src/, from the real import paths (so a folder that merely shares a name cannot confuse it).
 // Run by `bun run lint`. The layout is:
 //   src/app        wires the app together; may import anything
-//   src/features   one folder per feature; a feature may import shared/ and nothing from another feature
+//   src/features   one folder per feature; a feature may import shared/ and nothing from another feature. Code outside a
+//                  feature (the app) imports it only through its index.ts, the feature's public API
 //   src/shared     used by several features; imports no feature and nothing from app
 //   (inside shared) api, lib, i18n, theme and demo are below the UI: they import no components, previews, auth or pwa code
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -44,6 +45,8 @@ for (const file of sourceFiles(SRC)) {
       problems.push(`${where}: a feature must not import the app wiring`)
     } else if (from.area === 'features' && to.area === 'features' && from.name !== to.name) {
       problems.push(`${where}: a feature must not import another feature (move what both use to shared/)`)
+    } else if (to.area === 'features' && from.area !== 'features' && target !== join(SRC, 'features', to.name, 'index.ts')) {
+      problems.push(`${where}: import a feature only through its public API, features/${to.name}/index.ts`)
     } else if (from.area === 'shared' && to.area === 'shared' && BASE.has(from.name) && ABOVE_BASE.has(to.name)) {
       problems.push(`${where}: ${from.name}/ is below the UI and must not import ${to.name}/`)
     }

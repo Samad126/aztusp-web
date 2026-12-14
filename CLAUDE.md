@@ -7,6 +7,8 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 - `src/features/<feature>/` – one folder per feature (`grades`, `attendance`, `courses`, `schedule`, `notices`, `settings`, `home`, `login`): its page file
   (`GradesPage.tsx`, ...) plus everything only it uses (components, its own `lib/`). A feature imports `shared/` and **never another feature**;
   if two features need the same thing, it moves to `shared/`.
+  Each feature's `index.ts` is its public API (the pages `App.tsx` mounts); code outside the feature imports only that file. A new feature adds
+  its `index.ts` and a route in `App.tsx`. Inside `shared/` there are no barrels: import the file you need.
 - `src/shared/` – used by several features, and imports no feature:
   `components/` (one component per file, by role: `shell`, `files`, `record`, `inputs`, `state`, `table`, `absence`), `preview/` (file viewers and OCR),
   `api/` (`endpoints.ts` all URLs, `types.ts` response types that mirror the backend schemas, `useApi.ts` cached GET hook, `client.ts`),
