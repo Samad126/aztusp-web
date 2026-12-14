@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { Link } from '@mui/material'
-import { fieldLabel } from '../../i18n/index.ts'
+import { fieldLabel } from '../../shared/i18n/index.ts'
 import { useTranslation } from 'react-i18next'
-import { formatDate, isUrl } from '../../lib/format.ts'
-import DataTable from './DataTable.tsx'
-import type { Column } from './tableRows.ts'
+import { formatDate, isUrl } from '../../shared/lib/format.ts'
+import DataTable from '../../shared/components/table/DataTable.tsx'
+import type { Column } from '../../shared/components/table/tableRows.ts'
 
 const HIDDEN_KEYS = new Set(['id', 'link'])
 const DATE_KEYS = new Set(['start_date', 'end_date'])

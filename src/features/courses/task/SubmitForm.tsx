@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { apiPostForm } from '../../../shared/api/client.ts'
 import { endpoints } from '../../../shared/api/endpoints.ts'
 import type { TaskDetail } from '../../../shared/api/types.ts'
-import FileDropZone from '../../../shared/components/files/FileDropZone.tsx'
+import FileDropZone from './FileDropZone.tsx'
 import FileName from '../../../shared/components/files/FileName.tsx'
 import { errorMessage } from '../../../shared/lib/errors.ts'
 

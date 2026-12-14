@@ -1,6 +1,6 @@
 import { Alert, Box, LinearProgress, Paper, Stack, Typography } from '@mui/material'
 import Async from '../../shared/components/state/Async.tsx'
-import RecordsTable from '../../shared/components/table/RecordsTable.tsx'
+import RecordsTable from './RecordsTable.tsx'
 import { endpoints } from '../../shared/api/endpoints.ts'
 import { useApi } from '../../shared/api/useApi.ts'
 import type { CourseScores } from '../../shared/api/types.ts'
