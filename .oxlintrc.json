@@ -45,7 +45,7 @@
     },
     {
       // Known tech debt: these are capped at what they are today, so they cannot grow. Lower the number as each one is split.
-      "files": ["src/lib/officeFiles.ts", "src/api/client.ts", "src/components/preview/FilePreviewDialog.tsx", "src/pages/settings/SubscriptionForm.tsx", "src/components/table/DataTable.tsx", "src/pages/LoginPage.tsx", "src/pages/HomePage.tsx"],
+      "files": ["src/lib/officeFiles.ts", "src/api/client.ts", "src/components/preview/FilePreviewDialog.tsx", "src/pages/settings/SubscriptionForm.tsx", "src/components/table/DataTable.tsx", "src/pages/login/LoginPage.tsx", "src/pages/home/HomePage.tsx"],
       "rules": { "eslint/complexity": ["error", 30] }
     },
     {

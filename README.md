@@ -42,7 +42,7 @@ bun install
 - `src/components/` - pieces shared by several pages, one component per file, grouped by role: `shell/` (the app frame: sidebar, account menu, page header, theme and language switches), `files/` (attachments and uploads), `record/` (the detail dialogs), `inputs/`, `state/` (`Async`, `EmptyState`, ...), `table/` (`DataTable`, `RecordsTable`) and `preview/` (the file viewers)
 - `src/i18n/` - English and Azerbaijani messages in `locales/`, and the language list in `languages.ts`
 - `src/layouts/` - `DashboardLayout` (sidebar and top bar) and `AuthLayout`
-- `src/pages/` - one page per route, with what only that page uses in a folder beside it: `course/` (the course tabs and `task/`), `schedule/` (`timetable/` views and controls), `settings/` (the Settings cards), `notices/`, `grades/` and `attendance/`
+- `src/pages/` - one folder per area, each with its page file and the pieces only it uses: `home/` (also the start-page redirect), `login/`, `course/` (the courses list, course detail, its tabs and `task/`), `grades/`, `attendance/`, `schedule/` (with `timetable/`), `notices/` and `settings/`
 - `src/theme/` - light and dark palettes and the color-mode provider
 - `src/lib/` - formatting, attendance helpers and `storage.ts` (localStorage with blocked-storage guards); `timetable/` shapes lessons (`model.ts`) and works out the weeks (`week.ts`)
 - `src/navigation.ts` - sidebar items (label, route, icon)

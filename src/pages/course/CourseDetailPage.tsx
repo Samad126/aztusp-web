@@ -1,15 +1,15 @@
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom'
 import { Box, Button, Chip, Tab, Tabs, Typography } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
-import { endpoints } from '../api/endpoints.ts'
-import { useApi } from '../api/useApi.ts'
-import type { Course } from '../api/types.ts'
-import type { MessageKey } from '../i18n/locales/en.ts'
+import { endpoints } from '../../api/endpoints.ts'
+import { useApi } from '../../api/useApi.ts'
+import type { Course } from '../../api/types.ts'
+import type { MessageKey } from '../../i18n/locales/en.ts'
 import { useTranslation } from 'react-i18next'
-import PlanTab from './course/PlanTab.tsx'
-import ItemsTab from './course/ItemsTab.tsx'
-import ScoresTab from './course/ScoresTab.tsx'
-import AttendanceTab from './course/AttendanceTab.tsx'
+import PlanTab from './PlanTab.tsx'
+import ItemsTab from './ItemsTab.tsx'
+import ScoresTab from './ScoresTab.tsx'
+import AttendanceTab from './AttendanceTab.tsx'
 
 const tabs = ['plan', 'notices', 'board', 'materials', 'tasks', 'scores', 'attendance'] as const
 

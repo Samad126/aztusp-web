@@ -3,13 +3,13 @@ import { Box, Card, CardActionArea, CardContent, Chip, Typography } from '@mui/m
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
 import { alpha } from '@mui/material/styles'
-import Async from '../components/state/Async.tsx'
-import EmptyState from '../components/state/EmptyState.tsx'
-import PageHeader from '../components/shell/PageHeader.tsx'
-import { endpoints } from '../api/endpoints.ts'
-import { useApi } from '../api/useApi.ts'
+import Async from '../../components/state/Async.tsx'
+import EmptyState from '../../components/state/EmptyState.tsx'
+import PageHeader from '../../components/shell/PageHeader.tsx'
+import { endpoints } from '../../api/endpoints.ts'
+import { useApi } from '../../api/useApi.ts'
 import { useTranslation } from 'react-i18next'
-import type { Course } from '../api/types.ts'
+import type { Course } from '../../api/types.ts'
 
 export default function CoursesPage() {
   const navigate = useNavigate()
