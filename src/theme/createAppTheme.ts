@@ -9,7 +9,7 @@ const palettes = {
     text: { primary: '#f0f2f4', secondary: '#9ba4ae' },
   },
   light: {
-    primary: '#00897b',
+    primary: '#00796b',
     background: { default: '#f3f5f7', paper: '#ffffff' },
     divider: '#e2e6ea',
     text: { primary: '#1c2126', secondary: '#5d6873' },

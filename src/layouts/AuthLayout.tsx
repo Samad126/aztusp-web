@@ -25,7 +25,7 @@ export default function AuthLayout({
         <ThemeToggle />
       </Box>
 
-      <Box sx={{ flexGrow: 1, display: 'grid', placeItems: 'center', px: 2, pb: 6 }}>
+      <Box component="main" sx={{ flexGrow: 1, display: 'grid', placeItems: 'center', px: 2, pb: 6 }}>
         <Paper elevation={0} sx={{ width: '100%', maxWidth: 420, p: { xs: 3, sm: 4 } }}>
           <Box
             sx={{
