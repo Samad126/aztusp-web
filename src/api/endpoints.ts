@@ -11,7 +11,6 @@ export const endpoints = {
   notifications: `${V1}/me/notifications`,
   telegram: `${V1}/me/telegram`,
   telegramLink: `${V1}/me/telegram/link`,
-  password: `${V1}/me/password`,
   photo: `${V1}/me/photo`,
   scores: `${V1}/me/scores`,
   grades: `${V1}/me/grades`,

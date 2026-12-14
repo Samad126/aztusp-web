@@ -266,9 +266,3 @@ export interface TelegramLink {
   expires_at: string
 }
 
-// Site password change (`/me/password`).
-export interface PasswordChangeResult {
-  changed: boolean
-  url: string
-  messages: string[]
-}

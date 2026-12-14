@@ -3,7 +3,6 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import ThemeToggle from '../components/ThemeToggle.tsx'
 import PreferenceRows from '../components/settings/PreferenceRows.tsx'
 import InstallAppRow from '../components/settings/InstallAppRow.tsx'
-import PasswordChange from '../components/settings/PasswordChange.tsx'
 import ProfilePhoto from '../components/settings/ProfilePhoto.tsx'
 import SettingRow from '../components/settings/SettingRow.tsx'
 import Subscriptions from '../components/settings/Subscriptions.tsx'
@@ -72,7 +71,6 @@ export default function SettingsPage() {
         <InstallAppRow />
       </Paper>
       <ProfilePhoto />
-      <PasswordChange />
       <Subscriptions />
     </Stack>
   )

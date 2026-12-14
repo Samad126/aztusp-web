@@ -1,14 +1,14 @@
 # AZTUSP Frontend
 
-A React + MUI dashboard for students. They sign in with their university account and see their courses (plan, items, scores and attendance), schedule, grades, attendance, notices and settings. On the attendance pages they can enter the lessons they expect to miss to see their estimated attendance. Settings set a profile photo (up to 10 MB), change the site password and change notifications (including Telegram), and switch the theme and the language (English or Azerbaijani). The avatar in the top right shows the student's name and signs them out.
+A React + MUI dashboard for students. They sign in with their university account and see their courses (plan, items, scores and attendance), schedule, grades, attendance, notices and settings. On the attendance pages they can enter the lessons they expect to miss to see their estimated attendance. Settings set a profile photo (up to 10 MB) and change notifications (including Telegram), and switch the theme and the language (English or Azerbaijani). The avatar in the top right shows the student's name and signs them out.
 
-The sign-in page also has a Demo option. It opens the app on built-in sample data without a login. Demo mode never sends a request to the API, and its changes (password, notifications, photo, Telegram) are refused, so it cannot touch a real account.
+The sign-in page also has a Demo option. It opens the app on built-in sample data without a login. Demo mode never sends a request to the API, and its changes (notifications, photo, Telegram) are refused, so it cannot touch a real account.
 
 The app is also an installable web app (PWA). The Settings page has an Install button that adds it to the home screen or desktop (on iPhone and iPad it shows the Safari steps instead). The service worker keeps the app's own files on the device, so the app still opens without a connection; the data itself still needs one. The service worker never stores API responses or profile photos.
 
 ## Backend
 
-The data comes from the AZTUSP API, version 8.0.2, which this app is built against. Its source code is at [github.com/Samad126/aztusp-backend](https://github.com/Samad126/aztusp-backend), and its interactive docs are at [aztuapi.alakbaroff.com/docs](https://aztuapi.alakbaroff.com/docs).
+The data comes from the AZTUSP API, version 9.0.0, which this app is built against. Its source code is at [github.com/Samad126/aztusp-backend](https://github.com/Samad126/aztusp-backend), and its interactive docs are at [aztuapi.alakbaroff.com/docs](https://aztuapi.alakbaroff.com/docs).
 
 The access token (15 minutes) is kept in memory only. A refresh token in an httpOnly cookie, sent only to `/api/v1/auth`, gets a new one when it runs out, so a student stays signed in for 30 days after their last visit. Signing out calls `POST /api/v1/auth/logout`, which also signs out of the university site, then clears the local session.
 
