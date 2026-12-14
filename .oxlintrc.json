@@ -6,7 +6,7 @@
     "react/exhaustive-deps": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "react/no-array-index-key": "warn",
-    // One component per file (src/components/*, src/pages/*): split a second one into its own file.
+    // One component per file: split a second one into its own file.
     "react/no-multi-comp": "error",
     "import/no-cycle": "error",
     "import/no-self-import": "error",
@@ -26,30 +26,17 @@
   },
   "overrides": [
     {
-      // The UI layers below depend on nothing above them: lib and api know no components or pages, components know no pages.
-      "files": ["src/lib/**", "src/api/**", "src/i18n/**", "src/theme/**"],
-      "rules": {
-        "eslint/no-restricted-imports": ["error", { "patterns": [{ "group": ["**/components/**", "**/pages/**", "**/layouts/**"], "message": "lib, api, i18n and theme must not import UI (components, pages, layouts)." }] }]
-      }
-    },
-    {
-      "files": ["src/components/**"],
-      "rules": {
-        "eslint/no-restricted-imports": ["error", { "patterns": [{ "group": ["**/pages/**", "**/layouts/**"], "message": "Shared components must not import pages or layouts: what only one page uses lives next to that page." }] }]
-      }
-    },
-    {
       // Translation tables: long by nature.
-      "files": ["src/i18n/locales/**"],
+      "files": ["src/shared/i18n/locales/**"],
       "rules": { "eslint/max-lines": "off" }
     },
     {
       // Known tech debt: these are capped at what they are today, so they cannot grow. Lower the number as each one is split.
-      "files": ["src/lib/officeFiles.ts", "src/api/client.ts", "src/components/preview/FilePreviewDialog.tsx", "src/pages/settings/SubscriptionForm.tsx", "src/components/table/DataTable.tsx", "src/pages/login/LoginPage.tsx", "src/pages/home/HomePage.tsx"],
+      "files": ["src/shared/preview/lib/officeFiles.ts", "src/shared/api/client.ts", "src/shared/preview/FilePreviewDialog.tsx", "src/features/settings/SubscriptionForm.tsx", "src/shared/components/table/DataTable.tsx", "src/features/login/LoginPage.tsx", "src/features/home/HomePage.tsx"],
       "rules": { "eslint/complexity": ["error", 30] }
     },
     {
-      "files": ["src/components/table/DataTable.tsx"],
+      "files": ["src/shared/components/table/DataTable.tsx"],
       "rules": { "eslint/max-lines-per-function": ["error", { "max": 180, "skipBlankLines": true, "skipComments": true }] }
     }
   ]

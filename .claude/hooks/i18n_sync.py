@@ -6,7 +6,7 @@ import sys
 
 payload = json.load(sys.stdin)
 path = (payload.get("tool_input") or {}).get("file_path", "")
-if not re.search(r"src/i18n/locales/(en|az)\.ts$", path):
+if not re.search(r"src/shared/i18n/locales/(en|az)\.ts$", path):
     sys.exit(0)
 folder = os.path.dirname(path)
 

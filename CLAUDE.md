@@ -3,13 +3,19 @@
 React 19 + TypeScript + Vite + MUI student dashboard for the AZTUSP API (FastAPI backend in the sibling repo).
 Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 
-## Layout
-- `src/pages/` – one folder per area (`grades/`, `attendance/`, `course/`, ...) holding the route's page file (`GradesPage.tsx`, ...) and the pieces only it uses. Anything only one page uses lives there, not in `components/`.
-- `src/components/` – shared UI, one component per file, in a folder by role (`shell/`, `files/`, `record/`, `inputs/`, `state/`, `table/`, `preview/`) (`table/DataTable`, `state/` with `Async`, `EmptyState`, `ErrorState` and `LoadingBlock`, dialogs).
-- `src/api/` – `endpoints.ts` (all URLs), `types.ts` (response types, mirror the backend schemas), `useApi.ts` (cached GET hook), `client.ts`.
-- `src/demo/` – sample responses so the demo login works without the API; every new endpoint needs one (`respond.ts`).
-- `src/i18n/locales/{en,az}.ts` – every user-visible string; both files must have the same keys.
-- `src/lib/` – pure helpers (`format.ts`, `attendance.ts`).
+## Layout (feature-based)
+- `src/features/<feature>/` – one folder per feature (`grades`, `attendance`, `courses`, `schedule`, `notices`, `settings`, `home`, `login`): its page file
+  (`GradesPage.tsx`, ...) plus everything only it uses (components, its own `lib/`). A feature imports `shared/` and **never another feature**;
+  if two features need the same thing, it moves to `shared/`.
+- `src/shared/` – used by several features, and imports no feature:
+  `components/` (one component per file, by role: `shell`, `files`, `record`, `inputs`, `state`, `table`, `absence`), `preview/` (file viewers and OCR),
+  `api/` (`endpoints.ts` all URLs, `types.ts` response types that mirror the backend schemas, `useApi.ts` cached GET hook, `client.ts`),
+  `auth/`, `demo/` (sample responses so the demo login works without the API; every new endpoint needs one in `respond.ts`),
+  `i18n/locales/{en,az}.ts` (every user-visible string; both files must have the same keys), `lib/` (pure helpers: `format.ts`, `grades.ts`, `attendance.ts`),
+  `theme/`, `pwa/`, `navigation.ts`.
+- `src/app/` – wires the app together (`layouts/DashboardLayout`, `seo/`); `src/App.tsx` (routes) and `src/main.tsx` are the entry.
+- Inside `shared/`, `api`, `lib`, `i18n`, `theme` and `demo` are below the UI and import no components, previews, auth or pwa code.
+  `bun run lint` checks all of this from the real import paths (`scripts/checkStructure.ts`).
 
 ## Commands
 - `bun run dev` | `bun run typecheck` | `bun run lint` | `bun run build` (typecheck + vite build)
@@ -23,8 +29,8 @@ Bun is the package manager. UI languages: Azerbaijani (`az`) and English (`en`).
 - Never hard-code user-facing text: add the key to **both** `en.ts` and `az.ts` and use `t('...')`.
 - New endpoint = `endpoints.ts` entry + type in `types.ts` + demo response + page using `useApi`.
 - Reuse `DataTable` (`Column<T>`), `Async`, `EmptyState`, `StatusInfoButton`-style popovers instead of new patterns.
-- Numbers from the API are strings (`''`/`null` when missing); convert with `toNumber` from `lib/format.ts`.
-- Pure logic (grading, attendance maths) lives in `src/lib/`, not inside components.
+- Numbers from the API are strings (`''`/`null` when missing); convert with `toNumber` from `shared/lib/format.ts`.
+- Pure logic (grading, attendance maths) lives in a `lib/` (`shared/lib/`, or the feature's own `lib/`), not inside components.
 - Don't commit `dist/` or `tsconfig.tsbuildinfo`.
 
 ## Versioning

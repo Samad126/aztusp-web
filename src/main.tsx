@@ -9,12 +9,12 @@ import '@fontsource/roboto/latin-ext-400.css'
 import '@fontsource/roboto/latin-ext-500.css'
 import '@fontsource/roboto/latin-ext-700.css'
 import App from './App.tsx'
-import CrashFallback from './components/shell/CrashFallback.tsx'
-import './pwa/installPrompt.ts'
-import { registerServiceWorker } from './pwa/serviceWorker.ts'
-import { API_BASE } from './api/client.ts'
-import { initErrorReporting } from './lib/errorReporting.ts'
-import { reloadOnStaleImports } from './lib/staleBuild.ts'
+import CrashFallback from './shared/components/shell/CrashFallback.tsx'
+import './shared/pwa/installPrompt.ts'
+import { registerServiceWorker } from './shared/pwa/serviceWorker.ts'
+import { API_BASE } from './shared/api/client.ts'
+import { initErrorReporting } from './shared/lib/errorReporting.ts'
+import { reloadOnStaleImports } from './shared/lib/staleBuild.ts'
 
 // First, so errors during startup are reported too.
 initErrorReporting(API_BASE)

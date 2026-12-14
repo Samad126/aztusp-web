@@ -12,7 +12,7 @@ const { version } = JSON.parse(readFileSync(modules('tesseract.js/package.json')
 /** Where the files are served, with no trailing slash. */
 export const OCR_BASE = `/ocr/${version}`
 
-// Read with OEM.LSTM_ONLY (src/lib/ocr.ts): the engine picks the variant the browser can run.
+// Read with OEM.LSTM_ONLY (src/shared/preview/lib/ocr.ts): the engine picks the variant the browser can run.
 const CORE = ['tesseract-core-lstm', 'tesseract-core-simd-lstm', 'tesseract-core-relaxedsimd-lstm']
 export const OCR_LANGUAGES = ['aze', 'eng', 'rus']
 

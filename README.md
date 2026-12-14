@@ -36,17 +36,9 @@ bun install
 
 ## Structure
 
-- `src/api/` - API client (`client.ts`: requests and errors), the saved sign-in (`session.ts`), endpoint paths, response types and the profile photo
-- `src/auth/` - sign-in state (`AuthProvider`): login, demo mode, logout and the return to sign-in when the session expires
-- `src/demo/` - sample data for demo mode (`student.ts`, `schedule.ts`, `notices.ts`, `courses.ts`), and `respond.ts`, which answers requests locally in place of the API
-- `src/components/` - pieces shared by several pages, one component per file, grouped by role: `shell/` (the app frame: sidebar, account menu, page header, theme and language switches), `files/` (attachments and uploads), `record/` (the detail dialogs), `inputs/`, `state/` (`Async`, `EmptyState`, ...), `table/` (`DataTable`, `RecordsTable`) and `preview/` (the file viewers)
-- `src/i18n/` - English and Azerbaijani messages in `locales/`, and the language list in `languages.ts`
-- `src/layouts/` - `DashboardLayout` (sidebar and top bar) and `AuthLayout`
-- `src/pages/` - one folder per area, each with its page file and the pieces only it uses: `home/` (also the start-page redirect), `login/`, `course/` (the courses list, course detail, its tabs and `task/`), `grades/`, `attendance/`, `schedule/` (with `timetable/`), `notices/` and `settings/`
-- `src/theme/` - light and dark palettes and the color-mode provider
-- `src/lib/` - formatting, attendance helpers and `storage.ts` (localStorage with blocked-storage guards); `timetable/` shapes lessons (`model.ts`) and works out the weeks (`week.ts`)
-- `src/navigation.ts` - sidebar items (label, route, icon)
-- `src/pwa/` - service worker registration (`serviceWorker.ts`) and the install prompt the Settings button uses (`installPrompt.ts`). The worker itself is `public/sw.js`, and the app manifest is `public/manifest.json`
+- `src/features/<feature>/` - one folder per feature (`home`, `login`, `courses`, `grades`, `attendance`, `schedule`, `notices`, `settings`): its page file and the pieces only it uses. A feature imports `shared/` and never another feature
+- `src/shared/` - what several features use, and nothing from a feature: `components/` (one component per file, grouped by role: `shell`, `files`, `record`, `inputs`, `state`, `table`, `absence`), `preview/` (the file viewers and text recognition), `api/` (client, saved sign-in, endpoint paths, response types, the profile photo), `auth/` (sign-in state), `demo/` (sample data and `respond.ts`, which answers requests locally in demo mode), `i18n/` (English and Azerbaijani messages), `lib/` (formatting, grades and attendance helpers, `storage.ts`), `theme/`, `pwa/` (service worker registration and the install prompt; the worker itself is `public/sw.js`) and `navigation.ts` (sidebar items)
+- `src/app/` - the app frame: `layouts/DashboardLayout` (sidebar and top bar) and `seo/`. `src/App.tsx` holds the routes and `src/main.tsx` starts the app
 
 ## Docker
 
