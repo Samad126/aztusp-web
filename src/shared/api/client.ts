@@ -4,6 +4,7 @@ import { demoResponse } from '@shared/demo/respond.ts'
 import { session } from './session.ts'
 import { endpoints } from './endpoints.ts'
 import type { TokenResponse } from './types.ts'
+import { failureMessageKey } from '@shared/lib/apiErrors.ts'
 import { reportNetworkError, reportServerError } from '@shared/lib/errorReporting.ts'
 
 export const API_BASE: string =
@@ -26,7 +27,14 @@ export class ApiError extends Error {
 interface SendOptions {
   /** A 401 from a password check means the site rejected the password, not that the sign-in ended. */
   keepSession?: boolean
+  /** How long one try may take before the browser gives up on it. Files get longer than JSON. */
+  timeoutMs?: number
 }
+
+// The API answers within ~2 minutes at most (its proxy cuts off a slower scrape), so a request still open after this is stuck.
+const REQUEST_TIMEOUT_MS = 130_000
+// An upload or download over a slow phone connection is slow, not stuck.
+const FILE_TIMEOUT_MS = 10 * 60_000
 
 // Refreshed this long before it runs out, so a request never leaves with a token that expires on the way.
 const REFRESH_MARGIN_MS = 30_000
@@ -120,15 +128,17 @@ async function requestAccess(started: number) {
 
 async function errorMessage(response: Response) {
   let message = response.statusText || 'Request failed'
+  let code: string | null = null
   try {
     const body = await response.json()
     if (typeof body?.detail === 'string') message = body.detail
     // A 422 lists each invalid field with an English message, so show one translated line instead.
     else if (Array.isArray(body?.detail)) message = i18n.t('error.invalid')
+    if (typeof body?.code === 'string') code = body.code
   } catch {
     // Non-JSON error body (e.g. a gateway page): keep the status text.
   }
-  return message
+  return { message, code }
 }
 
 /** What a 429 says: how long to wait when the API told us (`Retry-After`), and about wrong passwords on the sign-in page. */
@@ -145,7 +155,7 @@ function isExpiredAccess(response: Response) {
   return response.status === 401 && (response.headers.get('WWW-Authenticate') ?? '').includes('invalid_token')
 }
 
-async function attempt(path: string, init: RequestInit) {
+async function attempt(path: string, init: RequestInit, timeoutMs: number) {
   const method = (init.method ?? 'GET').toUpperCase()
   // A demo session gets its answers from the sample data, so no request leaves the browser.
   if (session.demo) return demoResponse(method, path)
@@ -158,16 +168,29 @@ async function attempt(path: string, init: RequestInit) {
     // Only the auth endpoints get the refresh cookie (it is scoped to them anyway); login and logout set and clear it.
     const credentials: RequestCredentials = path.startsWith(AUTH_PREFIX) ? 'include' : 'same-origin'
     const canRetry = repeatable && attemptNo < DEPLOY_RETRY_DELAYS_MS.length && !offline()
+    // The caller's signal still cancels the request; ours ends it when the API never answers.
+    const timeout = new AbortController()
+    const stop = () => timeout.abort()
+    init.signal?.addEventListener('abort', stop, { once: true })
+    const timer = setTimeout(stop, timeoutMs)
     try {
-      const response = await fetch(API_BASE + path, { ...init, headers, credentials })
+      const response = await fetch(API_BASE + path, { ...init, headers, credentials, signal: timeout.signal })
       if (!canRetry || !isGatewayPage(response)) return response
     } catch (error) {
       // An aborted request is not a failure: let the caller see it as an abort and stay quiet.
       if (init.signal?.aborted) throw error
+      if (timeout.signal.aborted) {
+        reportNetworkError(error, { method, path, api: API_BASE })
+        throw new ApiError(0, i18n.t('error.clientTimeout'))
+      }
       if (!canRetry) {
+        if (offline()) throw new ApiError(0, i18n.t('error.offline'))
         reportNetworkError(error, { method, path, api: API_BASE })
         throw new ApiError(0, i18n.t('error.network'))
       }
+    } finally {
+      clearTimeout(timer)
+      init.signal?.removeEventListener('abort', stop)
     }
     await pause(DEPLOY_RETRY_DELAYS_MS[attemptNo], init.signal)
   }
@@ -175,30 +198,31 @@ async function attempt(path: string, init: RequestInit) {
 
 const AUTH_PREFIX = '/api/v1/auth/'
 
-async function send(path: string, init: RequestInit = {}, { keepSession = false }: SendOptions = {}) {
+async function send(path: string, init: RequestInit = {}, { keepSession = false, timeoutMs = REQUEST_TIMEOUT_MS }: SendOptions = {}) {
   // Logging in needs no token; every other call of a signed-in student does.
   const live = session.signedIn && !session.demo && path !== endpoints.login
   if (live && session.accessExpiring(REFRESH_MARGIN_MS)) await refreshAccess()
 
   const sentWith = session.accessToken
-  let response = await attempt(path, init)
+  let response = await attempt(path, init, timeoutMs)
   if (live && isExpiredAccess(response) && session.signedIn) {
     // Refused anyway (revoked, or the clock was off). Another request may have refreshed meanwhile; else refresh now.
     if (session.accessToken === sentWith) await refreshAccess()
-    response = await attempt(path, init)
+    response = await attempt(path, init, timeoutMs)
   }
 
   if (!response.ok) {
-    const message = await errorMessage(response)
+    const { message, code } = await errorMessage(response)
     // 4xx answers (bad login, not found, invalid input) are expected; only server failures are reported.
     if (response.status >= 500 && !session.demo) {
       reportServerError(response.status, message, { method: init.method ?? 'GET', path, api: API_BASE })
     }
     // Still refused after a refresh, or the portal session expired: the sign-in is over. A password check keeps it.
     if (live && (isExpiredAccess(response) || (response.status === 401 && !keepSession))) session.expire()
+    const key = failureMessageKey(response.status, code)
     const shown =
-      response.status === 502 || response.status === 504 ? i18n.t('error.portal')
-      : response.status === 429 ? tooManyRequests(response, path === endpoints.login)
+      response.status === 429 ? tooManyRequests(response, path === endpoints.login)
+      : key ? i18n.t(key)
       : message
     throw new ApiError(response.status, shown)
   }
@@ -228,7 +252,7 @@ export function apiPost<T>(path: string, body?: unknown): Promise<T> {
 
 /** Posts files as multipart form data. The browser sets the boundary, so no Content-Type is given. */
 export async function apiPostForm<T>(path: string, form: FormData): Promise<T> {
-  return (await send(path, { method: 'POST', body: form })).json()
+  return (await send(path, { method: 'POST', body: form }, { timeoutMs: FILE_TIMEOUT_MS })).json()
 }
 
 export function apiPut<T>(path: string, body: unknown, options?: SendOptions): Promise<T> {
@@ -241,11 +265,11 @@ export function apiDelete<T = unknown>(path: string): Promise<T> {
 
 /** Sends a file as the raw request body, the way `PUT /me/photo` takes it. */
 export async function apiPutFile(path: string, file: Blob): Promise<void> {
-  await send(path, { method: 'PUT', headers: file.type ? { 'Content-Type': file.type } : undefined, body: file })
+  await send(path, { method: 'PUT', headers: file.type ? { 'Content-Type': file.type } : undefined, body: file }, { timeoutMs: FILE_TIMEOUT_MS })
 }
 
 export async function apiGetBlob(path: string): Promise<Blob> {
-  return (await send(path)).blob()
+  return (await send(path, {}, { timeoutMs: FILE_TIMEOUT_MS })).blob()
 }
 
 function fileNameFrom(header: string | null) {
@@ -268,7 +292,7 @@ export interface FetchedFile {
 }
 
 export async function fetchFile(path: string, fallbackName: string, signal?: AbortSignal): Promise<FetchedFile> {
-  const response = await send(path, { signal })
+  const response = await send(path, { signal }, { timeoutMs: FILE_TIMEOUT_MS })
   return { blob: await response.blob(), name: fileNameFrom(response.headers.get('Content-Disposition')) ?? fallbackName }
 }
 

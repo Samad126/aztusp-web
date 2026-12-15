@@ -7,6 +7,7 @@ import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined
 import PhotoAvatar from '@shared/components/shell/PhotoAvatar.tsx'
 import StatCard from './StatCard.tsx'
 import KeyValueGrid from '@shared/components/record/KeyValueGrid.tsx'
+import ErrorState from '@shared/components/state/ErrorState.tsx'
 import Async from '@shared/components/state/Async.tsx'
 import { endpoints } from '@shared/api/endpoints.ts'
 import { useApi } from '@shared/api/useApi.ts'
@@ -73,11 +74,21 @@ export default function HomePage() {
         )}
       </Async>
 
+      {(scores.error || courses.error) && (
+        <ErrorState
+          error={(scores.error ?? courses.error) as Error}
+          onRetry={() => {
+            if (scores.error) scores.reload()
+            if (courses.error) courses.reload()
+          }}
+        />
+      )}
+
       <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 2 }}>
         <StatCard
           icon={MenuBookOutlinedIcon}
           label={t('home.currentCourses')}
-          value={courses.data ? courses.data.length : '…'}
+          value={courses.data ? courses.data.length : courses.error ? '—' : '…'}
         />
         <StatCard
           icon={SchoolOutlinedIcon}
@@ -100,7 +111,7 @@ export default function HomePage() {
         <StatCard
           icon={CalendarTodayOutlinedIcon}
           label={t('home.semesters')}
-          value={scores.data ? scores.data.tables.semesters.length : '…'}
+          value={scores.data ? scores.data.tables.semesters.length : scores.error ? '—' : '…'}
           tone="secondary"
         />
       </Box>

@@ -26,9 +26,9 @@ export default function AttendancePage() {
   const rows = useMemo<Row[]>(
     () =>
       (overview.data?.courses ?? []).map(({ course, attendance, error }): Row =>
-        attendance ? { course, state: 'ready', attendance } : { course, state: 'error', error: error ?? '' },
+        attendance ? { course, state: 'ready', attendance } : { course, state: 'error', error: error ? t('attendance.unreadable') : '' },
       ),
-    [overview.data],
+    [overview.data, t],
   )
 
   const columns = useMemo(() => attendanceColumns(t, studentId, lessons), [t, studentId, lessons])
