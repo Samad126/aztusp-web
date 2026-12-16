@@ -1,11 +1,11 @@
-# AZTU Student Dashboard
+# AzTU Student Dashboard (AzTU Login)
 
-> An unofficial, free web app for Azerbaijan Technical University (AzTU) students. After signing in with their student portal account, students see their courses, grades, attendance, weekly timetable and university notices in one fast, installable (PWA) interface. Available in English and Azerbaijani.
+> An unofficial, free web app for Azerbaijan Technical University (AzTU) students. After signing in with their student portal account, students see their courses, grades, attendance, weekly timetable and university notices in one fast, installable (PWA) interface. Available in English and Azerbaijani (Azərbaycan dili: AzTU tələbə paneli, aztu.edu.az daxil ol).
 
 This is a login-gated single-page app: apart from the sign-in page there is no public content to crawl. It is not affiliated with or endorsed by AzTU.
 
 ## Features
-- Courses: enrolled courses with materials and details
+- Courses and LMS materials: enrolled courses with their materials and details
 - Grades: scores per assessment (Quiz 1, Midterm, Quiz 2, Individual work, Final), letter grades (F, E, D, C, B, A) and scholarship status
 - Attendance: absences per course
 - Schedule: weekly timetable

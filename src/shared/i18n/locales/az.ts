@@ -3,7 +3,8 @@ import type { MessageKey } from './en.ts'
 export const az: Record<MessageKey, string> = {
   'app.name': 'Azərbaycan Texniki Universiteti',
   'app.shortName': 'AzTU',
-  'seo.title': 'AzTU Tələbə Paneli – Fənlər, Qiymətlər, Cədvəl və Davamiyyət',
+  'seo.title': 'AzTU Daxil Ol (aztu.edu.az) – Tələbə Paneli, Qiymətlər və LMS',
+  'seo.description': 'Qeyri-rəsmi AzTU tələbə paneli: aztu.edu.az tələbə hesabınla daxil ol, fənlərini, LMS materiallarını, qiymətlərini, davamiyyətini, dərs cədvəlini və elanları bir yerdə gör.',
   'nav.home': 'Ana səhifə',
   'nav.courses': 'Kurslar',
   'nav.schedule': 'Dərs cədvəli',
@@ -54,6 +55,7 @@ export const az: Record<MessageKey, string> = {
   'login.title': 'Xoş gəlmisiniz',
   'login.sessionEnded': 'Sessiyanız bitib. Davam etmək üçün yenidən daxil olun.',
   'login.subtitle': 'Tələbə portalı hesabınızla daxil olun',
+  'login.unofficial': 'Qeyri-rəsmi tətbiqdir. Azərbaycan Texniki Universiteti ilə əlaqəsi yoxdur və onun tərəfindən təsdiqlənməyib.',
   'login.footer': 'Parolunuz giriş üçün istifadə olunur və nəticə bildirişləri üçün şifrələnmiş şəkildə saxlanılır. Çıxış etdikdə silinmir.',
   'login.username': 'İstifadəçi adı',
   'login.password': 'Parol',

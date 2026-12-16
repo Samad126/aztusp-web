@@ -1,7 +1,8 @@
 export const en = {
   'app.name': 'Azerbaijan Technical University',
   'app.shortName': 'AZTU',
-  'seo.title': 'AZTU Student Dashboard – Courses, Grades, Schedule and Attendance',
+  'seo.title': 'AzTU Login (aztu.edu.az daxil ol) – Student Dashboard, Grades & LMS',
+  'seo.description': 'Unofficial AzTU login and student dashboard: sign in with your aztu.edu.az student account to see courses, LMS materials, grades, attendance, timetable and notices in one fast app.',
   'nav.home': 'Home',
   'nav.courses': 'Courses',
   'nav.schedule': 'Schedule',
@@ -52,6 +53,7 @@ export const en = {
   'login.title': 'Welcome back',
   'login.subtitle': 'Sign in with your student portal account',
   'login.sessionEnded': 'Your session has ended. Please sign in again to continue.',
+  'login.unofficial': 'Unofficial app. Not affiliated with or endorsed by Azerbaijan Technical University.',
   'login.footer': 'Your password is used to sign in and kept encrypted, so result notifications can check your scores. Signing out does not delete it.',
   'login.username': 'Username',
   'login.password': 'Password',

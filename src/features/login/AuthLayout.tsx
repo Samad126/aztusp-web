@@ -59,6 +59,9 @@ export default function AuthLayout({
               </Typography>
             </>
           )}
+          <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', textAlign: 'center', mt: 2 }}>
+            {t('login.unofficial')}
+          </Typography>
         </Paper>
       </Box>
     </Box>

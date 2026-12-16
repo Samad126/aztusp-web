@@ -7,9 +7,13 @@
       "url": "https://aztu.alakbaroff.com/",
       "description": "Unofficial dashboard for Azerbaijan Technical University students: courses, grades, attendance, timetable and notices. Sign-in or demo mode required.",
       "representativeQueries": [
-        "AZTU student dashboard",
+        "AzTU login",
+        "AzTU student dashboard",
+        "aztu.edu.az daxil ol",
+        "AzTU LMS courses and materials",
         "check AzTU grades and attendance online",
-        "AzTU timetable and notices app"
+        "AzTU timetable and notices app",
+        "AzTU tələbə paneli"
       ]
     }
   ]

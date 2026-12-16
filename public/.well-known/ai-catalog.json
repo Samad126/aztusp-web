@@ -5,7 +5,7 @@
       "displayName": "AZTU Student Dashboard",
       "type": "text/html",
       "url": "https://aztu.alakbaroff.com/",
-      "description": "Unofficial dashboard for Azerbaijan Technical University students: courses, grades, attendance, timetable and notices. Sign-in or demo mode required.",
+      "description": "Dashboard for Azerbaijan Technical University students: courses, grades, attendance, timetable and notices. Sign-in or demo mode required.",
       "representativeQueries": [
         "AZTU student dashboard",
         "check AzTU grades and attendance online",
