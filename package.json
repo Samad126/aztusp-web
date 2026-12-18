@@ -1,7 +1,7 @@
 {
   "name": "userhelper",
   "private": true,
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "React + MUI dashboard for AzTU students: courses, grades, attendance, timetable and notices from their university account.",
   "license": "MIT",
   "homepage": "https://aztu.alakbaroff.com",
@@ -49,7 +49,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.0",
+    "vite": "^8.4.4",
     "vitest": "5.1.2"
   }
 }
