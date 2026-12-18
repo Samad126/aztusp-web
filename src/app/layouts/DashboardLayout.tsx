@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import * as Sentry from '@sentry/react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from '@mui/material'
@@ -7,6 +8,7 @@ import CrashFallback from '@shared/components/shell/CrashFallback.tsx'
 import DemoBanner from '@shared/components/shell/DemoBanner.tsx'
 import Sidebar from '@shared/components/shell/Sidebar.tsx'
 import ThemeToggle from '@shared/components/shell/ThemeToggle.tsx'
+import { markStartPageHandled } from '@features/home/index.ts'
 import { findNavItem } from '@shared/navigation.ts'
 import { useAuth } from '@shared/auth/AuthContext.ts'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +28,11 @@ export default function DashboardLayout() {
   const { username, demo } = useAuth()
   const { t } = useTranslation()
   const currentPage = findNavItem(pathname)
+
+  // Opening the app on any page but Home (e.g. a reload on Attendance) makes that the start page for this session.
+  useEffect(() => {
+    if (username && pathname !== '/') markStartPageHandled(username)
+  }, [username, pathname])
 
   // The open mobile drawer is marked on its own history entry, so the system back button closes it
   // instead of leaving the page. Closing it from the UI steps back over that entry again.
