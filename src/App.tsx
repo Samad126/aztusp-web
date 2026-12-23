@@ -12,6 +12,7 @@ import { LoginPage } from '@features/login/index.ts'
 import { NoticesPage } from '@features/notices/index.ts'
 import { SchedulePage } from '@features/schedule/index.ts'
 import { SettingsPage } from '@features/settings/index.ts'
+import Snowfall from '@shared/components/shell/Snowfall.tsx'
 import { useDocumentSeo } from '@app/seo/useDocumentSeo.ts'
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
   return (
     <ColorModeProvider>
       <CssBaseline />
+      <Snowfall />
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />

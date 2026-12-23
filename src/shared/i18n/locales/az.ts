@@ -299,6 +299,8 @@ export const az: Record<MessageKey, string> = {
   'settings.signOut': 'Çıxış et',
   'settings.dark': 'Qaranlıq rejim',
   'settings.darkHint': 'Qaranlıq və işıqlı tema arasında keçid edin.',
+  'settings.snow': 'Qar yağışı',
+  'settings.snowHint': 'Qış fəslində tətbiqin üzərində yağan qar göstərilsin.',
   'settings.language': 'Dil',
   'settings.languageHint': 'İnterfeys dilini seçin. Universitet portalından gələn məzmun olduğu kimi göstərilir.',
   'settings.startPage': 'Başlanğıc səhifə',
