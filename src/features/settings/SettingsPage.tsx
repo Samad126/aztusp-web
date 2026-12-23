@@ -4,6 +4,7 @@ import ThemeToggle from '@shared/components/shell/ThemeToggle.tsx'
 import PreferenceRows from './PreferenceRows.tsx'
 import InstallAppRow from './InstallAppRow.tsx'
 import ProfilePhoto from './ProfilePhoto.tsx'
+import SnowfallRow from './SnowfallRow.tsx'
 import SettingRow from './SettingRow.tsx'
 import Subscriptions from './Subscriptions.tsx'
 import { useAuth } from '@shared/auth/AuthContext.ts'
@@ -67,6 +68,7 @@ export default function SettingsPage() {
             </ToggleButtonGroup>
           }
         />
+        <SnowfallRow />
         <PreferenceRows />
         <InstallAppRow />
       </Paper>

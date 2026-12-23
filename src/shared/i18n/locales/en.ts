@@ -297,6 +297,8 @@ export const en = {
   'settings.signOut': 'Sign out',
   'settings.dark': 'Dark mode',
   'settings.darkHint': 'Switch between the dark and light theme.',
+  'settings.snow': 'Snowfall',
+  'settings.snowHint': 'Show falling snow over the app during winter.',
   'settings.language': 'Language',
   'settings.languageHint': 'Choose the language of the interface. Content from the university portal is shown as published.',
   'settings.startPage': 'Start page',
