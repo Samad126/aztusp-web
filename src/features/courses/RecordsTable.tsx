@@ -44,6 +44,8 @@ export default function RecordsTable({
       sortValue: (row) => row[key],
       render: (row) => {
         const value = DATE_KEYS.has(key) ? formatDate(row[key], i18n.resolvedLanguage ?? 'en') : (row[key] ?? '')
+        // A task's score is empty until it is graded (the portal's `hələ`).
+        if (key === 'score' && !value) return '—'
         if (isUrl(value)) {
           return (
             <Link href={value} target="_blank" rel="noreferrer" underline="hover">
