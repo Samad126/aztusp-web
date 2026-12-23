@@ -354,6 +354,7 @@ export const en = {
   'field.views': 'Views',
   'field.task_type': 'Task type',
   'field.evaluation': 'Evaluation',
+  'field.score': 'Score',
   'field.start_date': 'Start date',
   'field.end_date': 'End date',
   'field.book_type': 'Book type',

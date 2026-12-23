@@ -356,6 +356,7 @@ export const az: Record<MessageKey, string> = {
   'field.views': 'Baxış',
   'field.task_type': 'Tapşırıq növü',
   'field.evaluation': 'Qiymətləndirmə',
+  'field.score': 'Bal',
   'field.start_date': 'Başlanğıc',
   'field.end_date': 'Son gün',
   'field.book_type': 'Dərslik növü',
