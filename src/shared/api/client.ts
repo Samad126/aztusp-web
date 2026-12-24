@@ -47,6 +47,9 @@ let refreshing: Promise<void> | null = null
 // the old one) nothing answers: fetch fails (Cloudflare's 502 page has no CORS headers) or a gateway page comes back.
 // Requests that are safe to repeat wait it out with these pauses instead of failing at once.
 const DEPLOY_RETRY_DELAYS_MS = [1000, 2000, 3000, 4000, 5000]
+// A failure that took longer than this is a slow request cut off (the API's proxy ends a slow scrape with a gateway 504),
+// not a redeploy. Repeating it only starts the same slow scrape again, for minutes and with nothing on screen.
+const QUICK_FAILURE_MS = 20_000
 const GATEWAY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527])
 
 /** A proxy's or Cloudflare's error page, not an answer from the app (whose own 502/504 for portal failures are JSON). */
@@ -167,7 +170,8 @@ async function attempt(path: string, init: RequestInit, timeoutMs: number) {
     if (session.accessToken) headers.set('Authorization', `Bearer ${session.accessToken}`)
     // Only the auth endpoints get the refresh cookie (it is scoped to them anyway); login and logout set and clear it.
     const credentials: RequestCredentials = path.startsWith(AUTH_PREFIX) ? 'include' : 'same-origin'
-    const canRetry = repeatable && attemptNo < DEPLOY_RETRY_DELAYS_MS.length && !offline()
+    const startedAt = Date.now()
+    const canRetry = () => repeatable && attemptNo < DEPLOY_RETRY_DELAYS_MS.length && !offline() && Date.now() - startedAt < QUICK_FAILURE_MS
     // The caller's signal still cancels the request; ours ends it when the API never answers.
     const timeout = new AbortController()
     const stop = () => timeout.abort()
@@ -175,7 +179,7 @@ async function attempt(path: string, init: RequestInit, timeoutMs: number) {
     const timer = setTimeout(stop, timeoutMs)
     try {
       const response = await fetch(API_BASE + path, { ...init, headers, credentials, signal: timeout.signal })
-      if (!canRetry || !isGatewayPage(response)) return response
+      if (!canRetry() || !isGatewayPage(response)) return response
     } catch (error) {
       // An aborted request is not a failure: let the caller see it as an abort and stay quiet.
       if (init.signal?.aborted) throw error
@@ -183,7 +187,7 @@ async function attempt(path: string, init: RequestInit, timeoutMs: number) {
         reportNetworkError(error, { method, path, api: API_BASE })
         throw new ApiError(0, i18n.t('error.clientTimeout'))
       }
-      if (!canRetry) {
+      if (!canRetry()) {
         if (offline()) throw new ApiError(0, i18n.t('error.offline'))
         reportNetworkError(error, { method, path, api: API_BASE })
         throw new ApiError(0, i18n.t('error.network'))
