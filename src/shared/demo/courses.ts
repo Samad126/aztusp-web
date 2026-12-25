@@ -71,6 +71,17 @@ export interface DemoCourse {
   attendance: CourseAttendance
 }
 
+/** The course's `Məşğələ` points split into the assessments they come from. */
+function assessments({ id, graded }: CourseSpec) {
+  const points = graded.find((part) => part.name === 'Məşğələ')?.score ?? 0
+  const quiz = Math.floor(points / 4)
+  return [['Quiz 1', quiz], ['Midterm', points - 2 * quiz], ['Quiz 2', quiz]].map(([name, score], index) => ({
+    id: `${id}-${index + 1}`,
+    name: String(name),
+    score: String(score),
+  }))
+}
+
 function makeCourse(spec: CourseSpec, index: number): DemoCourse {
   const params = { lec_open_idx: spec.id, sem_code: SEMESTER }
   const wrap = (rows: Record<string, string>[]): CourseItems => ({ params, course: spec.name, items: rows })
@@ -125,6 +136,7 @@ function makeCourse(spec: CourseSpec, index: number): DemoCourse {
         score: String(part.score),
       })),
       components: spec.graded.map((part) => ({ name: part.name, max: String(part.max), score: String(part.score) })),
+      assessments: assessments(spec),
       total: String(spec.graded.reduce((sum, part) => sum + part.score, 0)),
       notes: spec.notes,
     },

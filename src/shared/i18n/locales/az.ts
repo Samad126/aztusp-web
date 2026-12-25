@@ -193,9 +193,7 @@ export const az: Record<MessageKey, string> = {
   'grades.retake': 'Təkrar',
   'grades.current': 'Cari semestr',
   'grades.code': 'Dərs kodu',
-  'grades.quiz1': 'Quiz 1',
-  'grades.midterm': 'Midterm',
-  'grades.quiz2': 'Quiz 2',
+  'grades.seminar': 'Məşğələ',
   'grades.individualWork': 'Sərbəst iş',
   'grades.final': 'İmtahan',
   'grades.totalPoints': 'Ortalama',
@@ -292,6 +290,9 @@ export const az: Record<MessageKey, string> = {
   'tasks.cannotSubmit': 'Sayt bu tapşırıq üçün iş qəbul etmir.',
   'materials.noText': 'Bu materialın mətni yoxdur.',
 
+  'scores.assessments': 'Qiymətləndirmələr',
+  'scores.assessment': 'Qiymətləndirmə',
+  'scores.score': 'Bal',
   'scores.total': 'Cəmi',
 
   'settings.account': 'Hesab',
