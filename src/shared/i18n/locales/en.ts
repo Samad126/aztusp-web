@@ -35,6 +35,8 @@ export const en = {
   'error.portal': 'The university portal returned an error. Please try again in a moment.',
   'error.portalTimeout': 'The university portal took too long to respond. It is probably busy, so try again in a moment.',
   'error.portalUnreachable': 'The university portal cannot be reached right now. Please try again later.',
+  'error.submissionUnconfirmed': 'The portal did not confirm your upload. Check whether your files are listed in this task before you try again.',
+  'error.timetableUnavailable': 'The timetable cannot be loaded right now. Please try again shortly.',
   'error.unavailable': 'The service is temporarily unavailable. Please try again shortly.',
   'error.server': 'Something went wrong on our side. The error was reported.',
   'error.signIn': 'Sign in failed.',

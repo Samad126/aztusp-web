@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Box, Button, Stack, Typography } from '@mui/material'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import { useTranslation } from 'react-i18next'
-import { apiPostForm } from '@shared/api/client.ts'
+import { ApiError, apiPostForm } from '@shared/api/client.ts'
 import { endpoints } from '@shared/api/endpoints.ts'
 import type { TaskDetail } from '@shared/api/types.ts'
 import FileDropZone from './FileDropZone.tsx'
@@ -15,12 +15,13 @@ export default function SubmitForm({
   courseId,
   taskId,
   freeSlots,
-  onSubmitted,
+  onChanged,
 }: {
   courseId: string
   taskId: string
   freeSlots: number
-  onSubmitted: () => void
+  /** Called when the handed-in files may have changed, so the task is read again. */
+  onChanged: () => void
 }) {
   const { t } = useTranslation()
   const [files, setFiles] = useState<File[]>([])
@@ -48,9 +49,11 @@ export default function SubmitForm({
       setFiles([])
       setDone(true)
       // The task reads differently once work is in, so drop the cached copy and load it again.
-      onSubmitted()
+      onChanged()
     } catch (caught) {
       setError(errorMessage(caught, t('error.network')))
+      // Some of the files may have arrived: show what the portal lists now, so the student can tell before trying again.
+      if (caught instanceof ApiError && caught.code === 'submission_unconfirmed') onChanged()
     } finally {
       setBusy(false)
     }
