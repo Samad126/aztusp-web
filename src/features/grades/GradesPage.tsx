@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Stack, TableCell, TableRow } from '@mui/material'
 import GradeInfoButton from './GradeInfoButton.tsx'
 import LetterChip from './LetterChip.tsx'
+import AssessmentList from './AssessmentList.tsx'
 import DataTable from '@shared/components/table/DataTable.tsx'
 import type { Column } from '@shared/components/table/tableRows.ts'
 import Async from '@shared/components/state/Async.tsx'
@@ -33,7 +34,7 @@ const summaryColumns = (t: TFunction): Column<SemesterSummary>[] => [
 const pointCell = (value: string | null) => (value ? value : '—')
 
 const gradeColumns = (t: TFunction): Column<CourseGrades>[] => {
-  const points = (key: keyof Pick<CourseGrades, 'quiz1' | 'midterm' | 'quiz2' | 'individual_work' | 'final'>, header: string): Column<CourseGrades> => ({
+  const points = (key: keyof Pick<CourseGrades, 'seminar' | 'individual_work' | 'final'>, header: string): Column<CourseGrades> => ({
     key,
     header: `${header} (${MAX_POINTS[key]})`,
     align: 'right',
@@ -43,9 +44,9 @@ const gradeColumns = (t: TFunction): Column<CourseGrades>[] => {
   return [
     { key: 'code', header: t('grades.code'), sortValue: (row) => row.code, noWrap: true },
     { key: 'course', header: t('courses.course'), sortValue: (row) => row.course },
-    points('quiz1', t('grades.quiz1')),
-    points('midterm', t('grades.midterm')),
-    points('quiz2', t('grades.quiz2')),
+    // Teachers post any number of assessments under their own titles, so they are listed in one cell, not one column each.
+    { key: 'assessments', header: t('scores.assessments'), render: (row) => <AssessmentList assessments={row.assessments} /> },
+    points('seminar', t('grades.seminar')),
     points('individual_work', t('grades.individualWork')),
     points('final', t('grades.final')),
     {
@@ -115,7 +116,7 @@ export default function GradesPage() {
                   rows={grades.data?.courses ?? []}
                   getRowKey={(row) => row.lec_open_idx}
                   paginate={false}
-                  minWidth={760}
+                  minWidth={860}
                 />
               )}
             </Async>

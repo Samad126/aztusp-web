@@ -1,5 +1,6 @@
 import { Alert, Box, LinearProgress, Paper, Stack, Typography } from '@mui/material'
 import Async from '@shared/components/state/Async.tsx'
+import DataTable from '@shared/components/table/DataTable.tsx'
 import RecordsTable from './RecordsTable.tsx'
 import { endpoints } from '@shared/api/endpoints.ts'
 import { useApi } from '@shared/api/useApi.ts'
@@ -68,6 +69,20 @@ export default function ScoresTab({ courseId }: { courseId: string }) {
               )
             })}
           </Box>
+
+          {data.assessments.length > 0 && (
+            <DataTable
+              title={t('scores.assessments')}
+              columns={[
+                { key: 'name', header: t('scores.assessment'), sortValue: (row) => row.name },
+                { key: 'score', header: t('scores.score'), align: 'right', sortValue: (row) => toNumber(row.score), render: (row) => <strong>{row.score ?? '—'}</strong> },
+              ]}
+              rows={data.assessments}
+              getRowKey={(row) => row.id}
+              paginate={false}
+              minWidth={0}
+            />
+          )}
 
           {data.table.length > 0 && <RecordsTable title={t('course.scoreTable')} rows={data.table.map((row) => Object.fromEntries(Object.entries(row).filter(([label]) => !isAttendance(label))))} searchable={false} />}
 

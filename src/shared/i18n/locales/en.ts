@@ -191,9 +191,7 @@ export const en = {
   'grades.retake': 'Retake',
   'grades.current': 'Current semester',
   'grades.code': 'Code',
-  'grades.quiz1': 'Quiz 1',
-  'grades.midterm': 'Midterm',
-  'grades.quiz2': 'Quiz 2',
+  'grades.seminar': 'Seminar',
   'grades.individualWork': 'Individual work',
   'grades.final': 'Final',
   'grades.totalPoints': 'Total',
@@ -290,6 +288,9 @@ export const en = {
   'tasks.cannotSubmit': 'The site does not accept work for this task.',
   'materials.noText': 'This material has no text.',
 
+  'scores.assessments': 'Assessments',
+  'scores.assessment': 'Assessment',
+  'scores.score': 'Score',
   'scores.total': 'Total',
 
   'settings.account': 'Account',

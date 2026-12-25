@@ -17,12 +17,12 @@ export function letterFor(total: number): Letter {
 }
 
 /** Most points each part gives. Attendance gives none, so the semester adds up to 50 and the exam adds 50 more. */
-export const MAX_POINTS = { quiz1: 10, midterm: 20, quiz2: 10, individual_work: 10, final: 50 } as const
+export const MAX_POINTS = { seminar: 40, individual_work: 10, final: 50 } as const
 export const SEMESTER_MAX = 50
 
-/** Points earned before the exam: Quiz 1, midterm, quiz 2 and individual work. */
+/** Points earned before the exam: the assessments (however many the teacher posted) and individual work. */
 export function semesterPoints(row: CourseGrades): number {
-  return [row.quiz1, row.midterm, row.quiz2, row.individual_work].reduce((sum, value) => sum + (toNumber(value) ?? 0), 0)
+  return [row.seminar, row.individual_work].reduce((sum, value) => sum + (toNumber(value) ?? 0), 0)
 }
 
 /** Course total (0-100), or null until the portal has the exam score. */

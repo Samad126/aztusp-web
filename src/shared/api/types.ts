@@ -62,13 +62,20 @@ export interface CourseResult {
   retake: string
 }
 
+/** One seminar task the teacher grades, under the teacher's own title. A course has as many as were posted. */
+export interface Assessment {
+  id: string
+  name: string
+  score: string | null
+}
+
 export interface CourseGrades {
   lec_open_idx: string
   code: string
   course: string
-  quiz1: string | null
-  midterm: string | null
-  quiz2: string | null
+  assessments: Assessment[]
+  /** Sum of the graded assessments, at most 40. */
+  seminar: string | null
   individual_work: string | null
   final: string | null
   average: string | null
@@ -194,6 +201,7 @@ export interface CourseScores {
   course: string | null
   table: Record<string, string>[]
   components: ScoreComponent[]
+  assessments: Assessment[]
   total: string | null
   notes: string[]
 }
