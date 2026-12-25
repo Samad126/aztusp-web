@@ -24,7 +24,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@fontsource/roboto": "5.3.1",
-    "@mui/icons-material": "^9.5.0",
+    "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.5.0",
     "@sentry/react": "^11.21.0",
     "@tesseract.js-data/aze": "1.0.0",
