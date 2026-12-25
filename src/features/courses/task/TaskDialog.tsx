@@ -86,7 +86,7 @@ export default function TaskDialog({
                 courseId={courseId}
                 taskId={taskId}
                 freeSlots={FILE_SLOTS - data.submission_files.length}
-                onSubmitted={task.reload}
+                onChanged={task.reload}
               />
             )}
           </>

@@ -16,11 +16,14 @@ export function isAbort(error: unknown): boolean {
 
 export class ApiError extends Error {
   status: number
+  /** The API's machine-readable reason, when it gave one. */
+  code: string | null
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code: string | null = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.code = code
   }
 }
 
@@ -228,7 +231,7 @@ async function send(path: string, init: RequestInit = {}, { keepSession = false,
       response.status === 429 ? tooManyRequests(response, path === endpoints.login)
       : key ? i18n.t(key)
       : message
-    throw new ApiError(response.status, shown)
+    throw new ApiError(response.status, shown, code)
   }
   return response
 }

@@ -37,6 +37,8 @@ export const az: Record<MessageKey, string> = {
   'error.portal': 'Universitet portalı xəta qaytardı. Bir az sonra yenidən cəhd edin.',
   'error.portalTimeout': 'Universitet portalı çox gec cavab verdi. Yəqin ki, yüklənib, bir az sonra yenidən cəhd edin.',
   'error.portalUnreachable': 'Universitet portalına hazırda qoşulmaq mümkün deyil. Bir az sonra yenidən cəhd edin.',
+  'error.submissionUnconfirmed': 'Portal yükləməni təsdiqləmədi. Yenidən cəhd etməzdən əvvəl fayllarınızın bu tapşırıqda göründüyünü yoxlayın.',
+  'error.timetableUnavailable': 'Dərs cədvəlini hazırda yükləmək mümkün deyil. Bir az sonra yenidən cəhd edin.',
   'error.unavailable': 'Xidmət müvəqqəti əlçatmazdır. Bir az sonra yenidən cəhd edin.',
   'error.server': 'Bizim tərəfdə xəta baş verdi. Xəta barədə məlumat göndərildi.',
   'error.sessionEnded': 'Sessiyanız bitib. Zəhmət olmasa, yenidən daxil olun.',
