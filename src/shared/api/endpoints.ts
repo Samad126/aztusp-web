@@ -20,6 +20,11 @@ export const endpoints = {
   courses: `${V1}/courses`,
   coursePlan: (id: string) => `${V1}/courses/${encodeURIComponent(id)}/plan`,
   courseTab: (id: string, tab: CourseTab) => `${V1}/courses/${encodeURIComponent(id)}/${tab}`,
+  // No ids means every material of the course.
+  materialsArchive: (courseId: string, ids: string[] = []) => {
+    const query = ids.map((id) => `id=${encodeURIComponent(id)}`).join('&')
+    return `${V1}/courses/${encodeURIComponent(courseId)}/materials/archive${query && `?${query}`}`
+  },
   material: (id: string) => `${V1}/courses/materials/${encodeURIComponent(id)}`,
   task: (courseId: string, taskId: string) =>
     `${V1}/courses/${encodeURIComponent(courseId)}/tasks/${encodeURIComponent(taskId)}`,
