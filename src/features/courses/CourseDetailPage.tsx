@@ -8,6 +8,7 @@ import type { MessageKey } from '@shared/i18n/locales/en.ts'
 import { useTranslation } from 'react-i18next'
 import PlanTab from './PlanTab.tsx'
 import ItemsTab from './ItemsTab.tsx'
+import MaterialsTab from './materials/MaterialsTab.tsx'
 import ScoresTab from './ScoresTab.tsx'
 import AttendanceTab from './AttendanceTab.tsx'
 
@@ -54,7 +55,7 @@ export default function CourseDetailPage() {
       {active === 'plan' && <PlanTab key={courseId} courseId={courseId} />}
       {active === 'notices' && <ItemsTab key={courseId} courseId={courseId} tab="notices" emptyTitle={t('course.noNotices')} />}
       {active === 'board' && <ItemsTab key={courseId} courseId={courseId} tab="board" emptyTitle={t('course.noBoard')} />}
-      {active === 'materials' && <ItemsTab key={courseId} courseId={courseId} tab="materials" emptyTitle={t('course.noMaterials')} />}
+      {active === 'materials' && <MaterialsTab key={courseId} courseId={courseId} />}
       {active === 'tasks' && <ItemsTab key={courseId} courseId={courseId} tab="tasks" emptyTitle={t('course.noTasks')} />}
       {active === 'scores' && <ScoresTab key={courseId} courseId={courseId} />}
       {active === 'attendance' && <AttendanceTab key={courseId} courseId={courseId} />}

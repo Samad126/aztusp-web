@@ -123,7 +123,7 @@ function makeCourse(spec: CourseSpec, index: number): DemoCourse {
     items: {
       notices: wrap(spec.notices),
       board: wrap(spec.board),
-      materials: wrap(spec.materials),
+      materials: wrap(spec.materials.map((material, number) => ({ id: `${spec.id}${number + 1}`, ...material }))),
       tasks: wrap(tasks),
     },
     scores: {

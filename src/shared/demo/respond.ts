@@ -2,6 +2,7 @@ import { endpoints } from '@shared/api/endpoints.ts'
 import type { CourseTab } from '@shared/api/types.ts'
 import i18n from '@shared/i18n/index.ts'
 import { demoCourses } from './courses.ts'
+import { materialDetails } from './materials.ts'
 import { ATTACHMENT_PATH, attachmentText, noticeDetails, noticesPage } from './notices.ts'
 import { scheduleFor } from './schedule.ts'
 import { grades, preferences, profile, scores, subscription, telegram } from './student.ts'
@@ -26,6 +27,7 @@ for (const demo of demoCourses) {
   const id = demo.course.lec_open_idx
   responses.set(endpoints.coursePlan(id), demo.plan)
   for (const tab of COURSE_TABS) responses.set(endpoints.courseTab(id, tab), demo.items[tab])
+  for (const material of materialDetails(demo.items.materials)) responses.set(endpoints.material(material.id), material)
   for (const task of demo.taskDetails) responses.set(endpoints.task(id, task.id), task)
   responses.set(endpoints.courseScores(id), demo.scores)
   responses.set(endpoints.courseAttendance(id), demo.attendance)

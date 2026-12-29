@@ -136,7 +136,7 @@ export default function DataTable<T>({
                       {column.header}
                     </TableSortLabel>
                   ) : (
-                    column.header
+                    (column.renderHeader?.(visible) ?? column.header)
                   )}
                 </TableCell>
               ))}

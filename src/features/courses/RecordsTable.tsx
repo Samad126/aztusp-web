@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Link } from '@mui/material'
 import { fieldLabel } from '@shared/i18n/index.ts'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +19,9 @@ export default function RecordsTable({
   hiddenKeys = HIDDEN_KEYS,
   minWidth,
   onRowClick,
+  leadingColumn,
+  actions,
+  summary,
 }: {
   rows: Record<string, string>[]
   title?: string
@@ -28,6 +31,10 @@ export default function RecordsTable({
   hiddenKeys?: Set<string>
   minWidth?: number
   onRowClick?: (row: Record<string, string>) => void
+  /** A column before the data ones, such as checkboxes. */
+  leadingColumn?: Column<Record<string, string>>
+  actions?: ReactNode
+  summary?: ReactNode
 }) {
   const { t, i18n } = useTranslation()
 
@@ -61,10 +68,12 @@ export default function RecordsTable({
 
   return (
     <DataTable
-      columns={columns}
+      columns={leadingColumn ? [leadingColumn, ...columns] : columns}
       rows={rows}
       getRowKey={(_, index) => String(index)}
       title={title}
+      actions={actions}
+      summary={summary}
       subtitle={subtitle}
       emptyMessage={emptyMessage ?? t('common.nothingListed')}
       searchable={searchable ?? rows.length > 8}
