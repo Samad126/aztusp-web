@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 export interface Column<T> {
   key: string
   header: ReactNode
+  /** Header built from the rows the search matches, on all pages. Replaces `header`. */
+  renderHeader?: (visible: T[]) => ReactNode
   /** Cell content. Defaults to `sortValue`. */
   render?: (row: T) => ReactNode
   /** Value used for sorting and search. Without it the column can't be sorted. */
