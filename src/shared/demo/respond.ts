@@ -46,6 +46,11 @@ export function demoResponse(method: string, path: string): Response {
   if (path.startsWith(ATTACHMENT_PATH)) {
     return new Response(attachmentText, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
   }
+  // The demo has no zip to build: one sample text file stands in for it.
+  if (path.includes('/materials/archive')) {
+    const headers = { 'Content-Type': 'text/plain; charset=utf-8', 'Content-Disposition': 'attachment; filename="materials-demo.txt"' }
+    return new Response(attachmentText, { headers })
+  }
   const body = responses.get(path)
   // Anything without sample data, such as a profile photo, looks the same as it does for a student without one.
   return body === undefined ? json({ detail: 'Not part of the demo data.' }, 404) : json(body)

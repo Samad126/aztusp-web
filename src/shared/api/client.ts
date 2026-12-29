@@ -2,6 +2,7 @@
 import i18n from '@shared/i18n/index.ts'
 import { demoResponse } from '@shared/demo/respond.ts'
 import { session } from './session.ts'
+import { readBody } from './readBody.ts'
 import { endpoints } from './endpoints.ts'
 import type { TokenResponse } from './types.ts'
 import { failureMessageKey } from '@shared/lib/apiErrors.ts'
@@ -298,9 +299,10 @@ export interface FetchedFile {
   name: string
 }
 
-export async function fetchFile(path: string, fallbackName: string, signal?: AbortSignal): Promise<FetchedFile> {
+export async function fetchFile(path: string, fallbackName: string, signal?: AbortSignal, onBytes?: (received: number) => void): Promise<FetchedFile> {
   const response = await send(path, { signal }, { timeoutMs: FILE_TIMEOUT_MS })
-  return { blob: await response.blob(), name: fileNameFrom(response.headers.get('Content-Disposition')) ?? fallbackName }
+  const blob = signal && onBytes ? await readBody(response, signal, onBytes) : await response.blob()
+  return { blob, name: fileNameFrom(response.headers.get('Content-Disposition')) ?? fallbackName }
 }
 
 /** Hands a file the app already holds to the browser as a save. */

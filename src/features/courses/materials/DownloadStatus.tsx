@@ -2,7 +2,7 @@ import { Alert, Box, Button, LinearProgress, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import type { DownloadState } from './useMaterialDownload.ts'
 
-/** Progress of a materials download, then what it could not include. */
+/** Progress of a materials download. The size of the zip is only known at its end, so the bar has no percentage. */
 export default function DownloadStatus({
   state,
   onCancel,
@@ -12,17 +12,17 @@ export default function DownloadStatus({
   onCancel: () => void
   onDismiss: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   if (state.status === 'running') {
-    const { done, total } = state
+    const size = (state.bytes / 1024 / 1024).toLocaleString(i18n.resolvedLanguage, { maximumFractionDigits: 1 })
     return (
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box sx={{ flex: 1 }} aria-live="polite">
+        <Box sx={{ flex: 1 }}>
           <Typography variant="body2" sx={{ mb: 0.75 }}>
-            {done < total ? t('materials.downloading', { current: done + 1, total }) : t('materials.packing')}
+            {state.bytes > 0 ? t('materials.downloading', { size }) : t('materials.preparing')}
           </Typography>
-          <LinearProgress variant="determinate" value={(done / total) * 100} />
+          <LinearProgress />
         </Box>
         <Button size="small" onClick={onCancel}>
           {t('materials.cancel')}
@@ -31,20 +31,9 @@ export default function DownloadStatus({
     )
   }
 
-  if (state.status === 'error') {
-    return (
-      <Alert severity="error" onClose={onDismiss}>
-        {state.message}
-      </Alert>
-    )
-  }
-
-  const { saved, empty, failed } = state
   return (
-    <Alert severity={failed.length > 0 ? 'warning' : saved > 0 ? 'success' : 'info'} onClose={onDismiss}>
-      {saved > 0 ? t('materials.downloaded', { n: saved }) : t('materials.nothingSaved')}
-      {empty > 0 && ` ${t('materials.withoutFiles', { n: empty })}`}
-      {failed.length > 0 && ` ${t('materials.failed', { names: failed.join(', ') })}`}
+    <Alert severity={state.status === 'error' ? 'error' : 'success'} onClose={onDismiss}>
+      {state.status === 'error' ? state.message : t('materials.downloaded')}
     </Alert>
   )
 }

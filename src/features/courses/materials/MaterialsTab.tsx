@@ -23,10 +23,11 @@ export default function MaterialsTab({ courseId }: { courseId: string }) {
 
   const rows = items.data?.items ?? []
   const titleOf = (row: Record<string, string>) => row.subject || row.title || row.id
-  const materials = rows.filter((row) => row.id).map((row) => ({ id: row.id, title: titleOf(row) }))
-  const chosen = materials.filter((material) => selected.has(material.id))
+  const ids = rows.flatMap((row) => (row.id ? [row.id] : []))
+  const chosen = ids.filter((id) => selected.has(id))
   const busy = download.state.status === 'running'
-  const zipName = [items.data?.course, t('course.tab.materials')].filter(Boolean).join(' - ')
+  // The API names the zip after the course; this is for an answer without a name.
+  const downloadZip = (only?: string[]) => download.start(endpoints.materialsArchive(courseId, only), 'materials.zip')
 
   return (
     <>
@@ -51,7 +52,7 @@ export default function MaterialsTab({ courseId }: { courseId: string }) {
                   size="small"
                   startIcon={<DownloadIcon />}
                   disabled={busy || chosen.length === 0}
-                  onClick={() => download.start(chosen, zipName)}
+                  onClick={() => downloadZip(chosen)}
                 >
                   {t('materials.downloadSelected', { n: chosen.length })}
                 </Button>
@@ -59,8 +60,8 @@ export default function MaterialsTab({ courseId }: { courseId: string }) {
                   variant="outlined"
                   size="small"
                   startIcon={<DownloadIcon />}
-                  disabled={busy || materials.length === 0}
-                  onClick={() => download.start(materials, zipName)}
+                  disabled={busy || ids.length === 0}
+                  onClick={() => downloadZip()}
                 >
                   {t('materials.downloadAll')}
                 </Button>
