@@ -15,7 +15,7 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener)
 }
 
-/** Whether the winter snow is switched on (off unless the user turned it on). Shared by the effect and the settings switch. */
+/** Whether the winter snow is switched on (off unless the user turned it on). Shared by the effect and the header button. */
 export function useSnowfall(): [boolean, (on: boolean) => void] {
   const stored = useSyncExternalStore(subscribe, read)
   const setEnabled = useCallback((on: boolean) => {

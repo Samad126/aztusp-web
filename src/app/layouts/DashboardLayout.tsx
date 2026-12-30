@@ -7,6 +7,7 @@ import AccountMenu from '@shared/components/shell/AccountMenu.tsx'
 import CrashFallback from '@shared/components/shell/CrashFallback.tsx'
 import DemoBanner from '@shared/components/shell/DemoBanner.tsx'
 import Sidebar from '@shared/components/shell/Sidebar.tsx'
+import SnowfallToggle from '@shared/components/shell/SnowfallToggle.tsx'
 import ThemeToggle from '@shared/components/shell/ThemeToggle.tsx'
 import { markStartPageHandled } from '@features/home/index.ts'
 import { findNavItem } from '@shared/navigation.ts'
@@ -85,6 +86,7 @@ export default function DashboardLayout() {
               {currentPage && t(currentPage.labelKey)}
             </Typography>
 
+            <SnowfallToggle />
             <ThemeToggle />
             <AccountMenu />
           </Toolbar>
